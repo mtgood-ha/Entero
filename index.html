@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entero — Enterococcus faecalis AI Learning Tutor</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f4f7f9;
+      color: #1e293b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    header {
+      width: 100%;
+      background-color: #0f4c81;
+      color: #ffffff;
+      padding: 18px 24px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    .container {
+      max-width: 720px;
+      width: 92%;
+      margin: 24px auto;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .guide-box {
+      background-color: #eef6fc;
+      border-left: 4px solid #0f4c81;
+      padding: 14px 18px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .disclaimer {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-top: 16px;
+      text-align: center;
+    }
+
+    df-messenger {
+      --df-messenger-bot-message: #e2e8f0;
+      --df-messenger-button-titlebar-color: #0f4c81;
+      --df-messenger-chat-background-color: #ffffff;
+      --df-messenger-font-color: #0f172a;
+      --df-messenger-send-icon: #0f4c81;
+      --df-messenger-user-message: #dbeafe;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Entero AI Tutor</h1>
+    <p>Interactive Microbiology Learning Companion for <em>Enterococcus faecalis</em></p>
+  </header>
+
+  <main class="container">
+    <div class="guide-box">
+      <strong>How to Learn with Entero:</strong><br>
+      Click the chat icon in the bottom-right corner and type freely in your own words. You can ask how <em>Enterococcus faecalis</em> survives harsh environments, how its virulence factors and biofilms work, what clinical infections it causes, or type <strong>"quiz me"</strong> to test your understanding.
+    </div>
+
+    <p class="disclaimer">
+      Educational Disclaimer: Entero is an academic learning prototype grounded in peer-reviewed microbiology literature and is not a substitute for professional medical diagnosis or clinical treatment.
+    </p>
+  </main>
+
+  <!-- Google Dialogflow ES Messenger Integration -->
+  <script src="https://www.gstatic.com/dialogflow-console/fast/messenger/bootstrap.js?v=1"></script>
+  <df-messenger
+    intent="WELCOME"
+    chat-title="Entero AI Tutor"
+    agent-id="5f993390-2804-470d-aeb7-273480c09cd5"
+    language-code="en"
+  ></df-messenger>
+
+</body>
+</html>
