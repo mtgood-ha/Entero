@@ -1,173 +1,281 @@
 <?php
-// Tell Google Dialogflow ES that our PHP server is returning valid JSON
-header('Content-Type: application/json');
+// Set response headers to JSON so Google Dialogflow ES parses the output properly
+header('Content-Type: application/json; charset=utf-8');
 
-// 1. Read the raw JSON POST data sent by Google Dialogflow ES
+// Set default timezone to Kuala Lumpur (UTC+8) for accurate time-based greetings
+date_default_timezone_set('Asia/Kuala_Lumpur');
+
+// 1. Read the raw JSON POST payload sent by Dialogflow ES
 $rawInput = file_get_contents('php://input');
 $request = json_decode($rawInput, true);
 
-// Safety check: If someone visits webhook.php directly in a browser without POST data
+// If opened directly in a web browser (GET request with no Dialogflow JSON), show an active status check
 if (!$request || !isset($request['queryResult'])) {
-    echo json_encode(['fulfillmentText' => 'Entero webhook is active and waiting for Dialogflow.']);
+    echo json_encode([
+        "fulfillmentText" => "Entero webhook is active and waiting for Dialogflow."
+    ]);
     exit;
 }
 
-// 2. Load your 100% journal-verified knowledge base and quiz bank
-$kbData = json_decode(file_get_contents(__DIR__ . '/kb_entero.json'), true);
+// 2. Load the local peer-reviewed knowledge base (kb_entero.json)
+$kbFile = __DIR__ . '/kb_entero.json';
+if (!file_exists($kbFile)) {
+    echo json_encode([
+        "fulfillmentText" => "System error: kb_entero.json was not found on the server."
+    ]);
+    exit;
+}
+$kb = json_decode(file_get_contents($kbFile), true);
 
-// 3. Extract the matched Intent, user's text, parameters, contexts, and session ID
-$intentName = $request['queryResult']['intent']['displayName'] ?? '';
-$userText   = strtolower(trim($request['queryResult']['queryText'] ?? ''));
-$parameters = $request['queryResult']['parameters'] ?? [];
-$contexts   = $request['queryResult']['outputContexts'] ?? [];
-$session    = $request['session'] ?? 'default_session';
+// 3. Extract core Dialogflow ES fields (Session path, Intent name, Parameters, Active Contexts, Raw user text)
+$session = $request['session'] ?? '';
+$queryResult = $request['queryResult'];
+$intentName = $queryResult['intent']['displayName'] ?? '';
+$parameters = $queryResult['parameters'] ?? [];
+$outputContexts = $queryResult['outputContexts'] ?? [];
+$userQuery = trim($queryResult['queryText'] ?? '');
 
-// Helper function to read stored variables from Dialogflow's active Output Contexts
-function getContextParam($contexts, $contextShortName, $paramName) {
+// Helper function to read values stored inside a specific active Dialogflow context
+function getContextParams(array $contexts, string $targetName): array {
     foreach ($contexts as $ctx) {
-        if (strpos($ctx['name'], $contextShortName) !== false) {
-            return $ctx['parameters'][$paramName] ?? null;
+        if (isset($ctx['name']) && str_ends_with($ctx['name'], '/contexts/' . $targetName)) {
+            return $ctx['parameters'] ?? [];
         }
     }
-    return null;
+    return [];
 }
 
-// Default fallback reply if no matching branch runs
-$replyText = "I didn't quite catch that. Ask me how Enterococcus faecalis survives extreme conditions, how it infects the body, or say 'quiz me'!";
-$outputContexts = [];
+// Default response variables
+$fulfillmentText = "I'm not sure how to answer that yet. Try asking about stress tolerance, virulence factors, clinical infections, or type 'quiz me'!";
+$nextContexts = [];
 
-// 4. Route the conversation based on which Dialogflow Intent matched
-switch ($intentName) {
+// =========================================================================
+// ROUTE 1: TIME-BASED GREETING (Default Welcome Intent)
+// =========================================================================
+if ($intentName === 'Default Welcome Intent') {
+    $hour = (int) date('G'); // Returns current hour from 0 to 23
 
-    // CASE A: Main Educational Topics (Stress Tolerance, Virulence, Clinical Infections)
-    case 'Learn_Stress_Tolerance':
-    case 'Learn_Virulence':
-    case 'Learn_Clinical_Infections':
-        // Map the Dialogflow Intent name to the matching top-level key in kb_entero.json
-        $topicMap = [
-            'Learn_Stress_Tolerance'    => 'stress_tolerance',
-            'Learn_Virulence'           => 'virulence',
-            'Learn_Clinical_Infections' => 'clinical_infections'
-        ];
-        $topicKey = $topicMap[$intentName];
+    if ($hour >= 5 && $hour < 12) {
+        $greeting = "Good morning";
+    } elseif ($hour >= 12 && $hour < 18) {
+        $greeting = "Good afternoon";
+    } elseif ($hour >= 18 && $hour < 22) {
+        $greeting = "Good evening";
+    } else {
+        $greeting = "Good night";
+    }
 
-        // Check if Dialogflow extracted a specific subtopic entity (e.g., alkaline_ph, salt, biofilm, antibiotics)
+    $fulfillmentText = "$greeting! Welcome to Entero, your microbiology learning tutor for Enterococcus faecalis. Please enter your name before we start:";
+
+    // Activate a context so the next user message is captured as their name
+    $nextContexts[] = [
+        "name" => "$session/contexts/ctx_awaiting_name",
+        "lifespanCount" => 2
+    ];
+}
+
+// =========================================================================
+// ROUTE 2: CAPTURE USER NAME (Name_Collection Intent)
+// =========================================================================
+elseif ($intentName === 'Name_Collection') {
+    // Handle both @sys.person (array with 'name' key) and plain text fallback
+    $personParam = $parameters['person'] ?? $parameters['given-name'] ?? '';
+    if (is_array($personParam)) {
+        $userName = trim($personParam['name'] ?? '');
+    } else {
+        $userName = trim((string) $personParam);
+    }
+
+    // Fallback to raw user input if entity extraction was empty
+    if ($userName === '') {
+        $userName = ucfirst($userQuery);
+    }
+
+    $fulfillmentText = "Nice to meet you, $userName! I'm Entero, grounded in 6 peer-reviewed studies on Enterococcus faecalis.\n\n"
+                     . "You can ask me about:\n"
+                     . "• Stress tolerance (alkaline root canals, heat, 6.5% NaCl)\n"
+                     . "• Virulence factors & biofilms (Ebp pili, Ace, fsr quorum sensing)\n"
+                     . "• Clinical infections & antibiotic resistance\n\n"
+                     . "Or type 'quiz me' anytime to test your knowledge!";
+
+    // Clear the awaiting_name context
+    $nextContexts[] = [
+        "name" => "$session/contexts/ctx_awaiting_name",
+        "lifespanCount" => 0
+    ];
+}
+
+// =========================================================================
+// ROUTE 3: CORE KNOWLEDGE MODULES (Stress, Virulence, Clinical)
+// =========================================================================
+elseif (in_array($intentName, ['Learn_Stress_Tolerance', 'Learn_Virulence', 'Learn_Clinical_Infections'], true)) {
+    // Map each Dialogflow intent to its corresponding topic key and entity parameter
+    $topicMap = [
+        'Learn_Stress_Tolerance'   => ['topic' => 'stress_tolerance',    'param' => 'subtopic_stress'],
+        'Learn_Virulence'          => ['topic' => 'virulence_factors',   'param' => 'subtopic_virulence'],
+        'Learn_Clinical_Infections'=> ['topic' => 'clinical_infections', 'param' => 'subtopic_clinical']
+    ];
+
+    $topicKey = $topicMap[$intentName]['topic'];
+    $paramName = $topicMap[$intentName]['param'];
+
+    // Check if the user mentioned a specific subtopic entity; otherwise use 'default'
+    $subtopicKey = !empty($parameters[$paramName]) ? $parameters[$paramName] : 'default';
+    if (!isset($kb['topics'][$topicKey][$subtopicKey])) {
         $subtopicKey = 'default';
-        foreach ($parameters as $paramValue) {
-            if (!empty($paramValue) && isset($kbData['topics'][$topicKey][$paramValue])) {
-                $subtopicKey = $paramValue;
-                break;
-            }
-        }
+    }
 
-        // Fetch the short explanation and natural conversational follow-up prompt
-        $entry = $kbData['topics'][$topicKey][$subtopicKey];
-        $replyText = $entry['short'] . "\n\n" . $entry['prompt'];
+    $entry = $kb['topics'][$topicKey][$subtopicKey];
+    $summary = $entry['summary'] ?? "No summary available for this subtopic.";
+    $citation = $entry['citation'] ?? "";
 
-        // Save active topic & subtopic in a Dialogflow Context so "Tell me more" works on the next turn
-        $outputContexts[] = [
-            'name' => $session . '/contexts/ctx_active_topic',
-            'lifespanCount' => 3,
-            'parameters' => [
-                'topic'    => $topicKey,
-                'subtopic' => $subtopicKey
-            ]
-        ];
-        break;
+    $fulfillmentText = $summary . ($citation ? "\n\nSource: $citation" : "")
+                     . "\n\n(Reply 'tell me more' for deeper molecular details, or ask another question!)";
 
-    // CASE B: User says "Tell me more" / "Go deeper" on the topic they were just discussing
-    case 'FollowUp_More_Detail':
-        // Read which topic was saved in ctx_active_topic during the previous turn
-        $activeTopic    = getContextParam($contexts, 'ctx_active_topic', 'topic') ?? 'stress_tolerance';
-        $activeSubtopic = getContextParam($contexts, 'ctx_active_topic', 'subtopic') ?? 'default';
-
-        // Fetch the deeper molecular/clinical explanation from kb_entero.json
-        $entry = $kbData['topics'][$activeTopic][$activeSubtopic] ?? $kbData['topics']['stress_tolerance']['default'];
-        $replyText = "Here is the deeper science:\n" . $entry['deep'] . "\n\nReady to try a quick quiz question, or want to explore another topic?";
-        break;
-
-    // CASE C: User starts the 5-question interactive quiz
-    case 'Quiz_Start':
-        $qIndex = 0; // Start at Question 1 (array index 0)
-        $quizItem = $kbData['quiz'][$qIndex];
-
-        $replyText = "Let's test your knowledge on Enterococcus faecalis! You can reply with A, B, C, or explain in your own words.\n\n"
-                   . $quizItem['question'] . "\n" . $quizItem['options'];
-
-        // Save current question index and score inside Dialogflow Context memory
-        $outputContexts[] = [
-            'name' => $session . '/contexts/ctx_quiz_active',
-            'lifespanCount' => 5,
-            'parameters' => [
-                'q_index' => 0,
-                'score'   => 0
-            ]
-        ];
-        break;
-
-    // CASE D: User submits an answer to a quiz question
-    case 'Quiz_Answer':
-        $qIndex = (int)(getContextParam($contexts, 'ctx_quiz_active', 'q_index') ?? 0);
-        $score  = (int)(getContextParam($contexts, 'ctx_quiz_active', 'score') ?? 0);
-        $totalQ = count($kbData['quiz']);
-
-        if ($qIndex < $totalQ) {
-            $currentQ = $kbData['quiz'][$qIndex];
-
-            // Grade the answer: checks if the user typed the option letter OR a valid scientific keyword
-            $isCorrect = false;
-            foreach ($currentQ['keywords'] as $kw) {
-                if ($userText === $kw || (strlen($kw) > 1 && strpos($userText, $kw) !== false)) {
-                    $isCorrect = true;
-                    break;
-                }
-            }
-
-            if ($isCorrect) {
-                $score++;
-                $feedback = "Spot on! " . $currentQ['explanation'];
-            } else {
-                $feedback = "Not quite—the right answer is " . strtoupper($currentQ['answer']) . ". " . $currentQ['explanation'];
-            }
-
-            // Check if there are more questions left
-            $nextIndex = $qIndex + 1;
-            if ($nextIndex < $totalQ) {
-                $nextQ = $kbData['quiz'][$nextIndex];
-                $replyText = $feedback . "\n\n" . $nextQ['question'] . "\n" . $nextQ['options'];
-
-                // Update context with the next question number and updated score
-                $outputContexts[] = [
-                    'name' => $session . '/contexts/ctx_quiz_active',
-                    'lifespanCount' => 5,
-                    'parameters' => [
-                        'q_index' => $nextIndex,
-                        'score'   => $score
-                    ]
-                ];
-            } else {
-                // Quiz finished! Calculate percentage and clear quiz context (lifespanCount = 0)
-                $percent = round(($score / $totalQ) * 100);
-                $replyText = $feedback . "\n\nQuiz Complete! You scored {$score}/{$totalQ} ({$percent}%). "
-                           . "Feel free to ask me any other question about E. faecalis, or say 'quiz me' anytime to practice again!";
-
-                $outputContexts[] = [
-                    'name' => $session . '/contexts/ctx_quiz_active',
-                    'lifespanCount' => 0
-                ];
-            }
-        }
-        break;
+    // Store active topic & subtopic in ctx_active_topic so "tell me more" knows what to expand
+    $nextContexts[] = [
+        "name" => "$session/contexts/ctx_active_topic",
+        "lifespanCount" => 3,
+        "parameters" => [
+            "active_topic" => $topicKey,
+            "active_subtopic" => $subtopicKey
+        ]
+    ];
 }
 
-// 5. Package and send the final JSON response back to Dialogflow ES
-$response = [
-    'fulfillmentText' => $replyText
+// =========================================================================
+// ROUTE 4: FOLLOW-UP DEEP DIVE ("Tell me more")
+// =========================================================================
+elseif ($intentName === 'FollowUp_More_Detail') {
+    $activeParams = getContextParams($outputContexts, 'ctx_active_topic');
+    $topicKey = $activeParams['active_topic'] ?? '';
+    $subtopicKey = $activeParams['active_subtopic'] ?? 'default';
+
+    if ($topicKey !== '' && isset($kb['topics'][$topicKey][$subtopicKey]['deep_dive'])) {
+        $entry = $kb['topics'][$topicKey][$subtopicKey];
+        $deepDive = $entry['deep_dive'];
+        $citation = $entry['citation'] ?? "";
+
+        $fulfillmentText = "🔬 Deeper Molecular Breakdown:\n" . $deepDive
+                         . ($citation ? "\n\nReference: $citation" : "");
+
+        // Keep context alive in case the user continues exploring
+        $nextContexts[] = [
+            "name" => "$session/contexts/ctx_active_topic",
+            "lifespanCount" => 2,
+            "parameters" => [
+                "active_topic" => $topicKey,
+                "active_subtopic" => $subtopicKey
+            ]
+        ];
+    } else {
+        $fulfillmentText = "Please ask about a specific topic first (such as alkaline pH survival, biofilms, or UTI antibiotic resistance), and then say 'tell me more'!";
+    }
+}
+
+// =========================================================================
+// ROUTE 5: START 5-QUESTION QUIZ (Quiz_Start Intent)
+// =========================================================================
+elseif ($intentName === 'Quiz_Start') {
+    $questions = $kb['quiz'] ?? [];
+    if (empty($questions)) {
+        $fulfillmentText = "Quiz questions are currently unavailable in kb_entero.json.";
+    } else {
+        $q1 = $questions[0];
+        $total = count($questions);
+
+        $fulfillmentText = "🧪 Enterococcus faecalis Knowledge Quiz (Question 1 of $total):\n\n"
+                         . $q1['question'] . "\n"
+                         . implode("\n", $q1['options']) . "\n\n"
+                         . "Reply with A, B, or C (or type the answer):";
+
+        // Initialize quiz state at index 0 and score 0
+        $nextContexts[] = [
+            "name" => "$session/contexts/ctx_quiz_active",
+            "lifespanCount" => 5,
+            "parameters" => [
+                "q_index" => 0,
+                "score" => 0
+            ]
+        ];
+    }
+}
+
+// =========================================================================
+// ROUTE 6: GRADE QUIZ & ADVANCE TO NEXT QUESTION (Quiz_Answer Intent)
+// =========================================================================
+elseif ($intentName === 'Quiz_Answer') {
+    $quizState = getContextParams($outputContexts, 'ctx_quiz_active');
+    $questions = $kb['quiz'] ?? [];
+    $total = count($questions);
+
+    if (empty($quizState) || !isset($quizState['q_index']) || $total === 0) {
+        $fulfillmentText = "No active quiz session found. Type 'quiz me' to start a new 5-question quiz!";
+    } else {
+        $currentIndex = (int) $quizState['q_index'];
+        $score = (int) ($quizState['score'] ?? 0);
+        $currentQ = $questions[$currentIndex];
+
+        // Normalize user's answer and check against correct letter (e.g., "B") or keyword
+        $cleanUserAns = strtolower(trim($userQuery));
+        $correctLetter = strtolower(trim($currentQ['answer'] ?? ''));
+        $correctKeyword = strtolower(trim($currentQ['keyword'] ?? ''));
+
+        $isCorrect = ($cleanUserAns === $correctLetter)
+                  || (str_starts_with($cleanUserAns, $correctLetter . ')'))
+                  || (str_starts_with($cleanUserAns, $correctLetter . '.'))
+                  || ($correctKeyword !== '' && str_contains($cleanUserAns, $correctKeyword));
+
+        if ($isCorrect) {
+            $score++;
+            $feedback = "✅ Correct! " . ($currentQ['explanation'] ?? '');
+        } else {
+            $feedback = "❌ Not quite—the correct answer is " . strtoupper($correctLetter) . ". " . ($currentQ['explanation'] ?? '');
+        }
+
+        $nextIndex = $currentIndex + 1;
+
+        // Check if there are more questions remaining
+        if ($nextIndex < $total) {
+            $nextQ = $questions[$nextIndex];
+            $qNum = $nextIndex + 1;
+
+            $fulfillmentText = "$feedback\n\n"
+                             . "Question $qNum of $total:\n"
+                             . $nextQ['question'] . "\n"
+                             . implode("\n", $nextQ['options']);
+
+            // Advance q_index and carry over updated score
+            $nextContexts[] = [
+                "name" => "$session/contexts/ctx_quiz_active",
+                "lifespanCount" => 5,
+                "parameters" => [
+                    "q_index" => $nextIndex,
+                    "score" => $score
+                ]
+            ];
+        } else {
+            // Quiz completed — calculate final percentage and clear quiz context
+            $percent = round(($score / $total) * 100);
+            $fulfillmentText = "$feedback\n\n"
+                             . "🎉 Quiz Complete! Your final score is $score / $total ($percent%).\n"
+                             . "Type 'quiz me' to try again or ask me any question about Enterococcus faecalis!";
+
+            $nextContexts[] = [
+                "name" => "$session/contexts/ctx_quiz_active",
+                "lifespanCount" => 0
+            ];
+        }
+    }
+}
+
+// 4. Send the final JSON response back to Google Dialogflow ES
+$responsePayload = [
+    "fulfillmentText" => $fulfillmentText
 ];
 
-if (!empty($outputContexts)) {
-    $response['outputContexts'] = $outputContexts;
+if (!empty($nextContexts)) {
+    $responsePayload["outputContexts"] = $nextContexts;
 }
 
-echo json_encode($response);
-?>
+echo json_encode($responsePayload, JSON_UNESCAPED_UNICODE);

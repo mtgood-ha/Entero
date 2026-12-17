@@ -2,94 +2,366 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Entero — Enterococcus faecalis AI Learning Tutor</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+  <title>Entero AI — Enterococcus faecalis Microbiology Tutor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body {
-      margin: 0;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background-color: #f4f7f9;
-      color: #1e293b;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-height: 100vh;
+    :root {
+      --primary: #0b4f6c;
+      --primary-dark: #07364b;
+      --accent: #01baef;
+      --teal-soft: #e6f7fb;
+      --bg: #f4f7fa;
+      --card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
     }
 
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(#cbd5e1 0.75px, transparent 0.75px);
+      background-size: 20px 20px;
+      color: var(--text-main);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Modern Academic Hero Header */
     header {
-      width: 100%;
-      background-color: #0f4c81;
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 60%, #136f8a 100%);
       color: #ffffff;
-      padding: 18px 24px;
+      padding: 32px 20px 44px;
       text-align: center;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      position: relative;
+      box-shadow: 0 4px 20px rgba(7, 54, 75, 0.16);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      background-color: #34d399;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #34d399;
     }
 
     header h1 {
       margin: 0;
-      font-size: 1.5rem;
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
     }
 
     header p {
-      margin: 4px 0 0;
-      font-size: 0.9rem;
-      opacity: 0.9;
-    }
-
-    .container {
-      max-width: 720px;
-      width: 92%;
-      margin: 24px auto;
-      background: #ffffff;
-      border-radius: 12px;
-      padding: 24px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-    }
-
-    .guide-box {
-      background-color: #eef6fc;
-      border-left: 4px solid #0f4c81;
-      padding: 14px 18px;
-      border-radius: 6px;
-      margin-bottom: 16px;
+      margin: 8px auto 0;
+      max-width: 560px;
       font-size: 0.95rem;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    /* Main Content Container */
+    .container {
+      max-width: 840px;
+      width: 92%;
+      margin: -24px auto 100px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 24px;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+
+    /* Instruction Callout */
+    .guide-banner {
+      background: linear-gradient(to right, var(--teal-soft), #f8fafc);
+      border: 1px solid #bae6fd;
+      border-left: 4px solid var(--accent);
+      padding: 16px 18px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: var(--text-main);
+    }
+
+    .guide-banner strong {
+      color: var(--primary-dark);
+    }
+
+    .inline-cmd {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 1px 7px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    /* 3 Knowledge Modules Grid */
+    .section-label {
+      margin: 20px 0 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .topics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .topic-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .topic-box:hover {
+      transform: translateY(-2px);
+      border-color: #7dd3fc;
+      box-shadow: 0 6px 16px rgba(11, 79, 108, 0.08);
+    }
+
+    .topic-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--teal-soft);
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .topic-box h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .topic-box p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
       line-height: 1.5;
     }
 
-    .disclaimer {
-      font-size: 0.8rem;
-      color: #64748b;
-      margin-top: 16px;
-      text-align: center;
+    /* Peer-Reviewed Bibliography Accordion */
+    details {
+      font-size: 0.85rem;
+      color: var(--text-muted);
     }
 
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--primary);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: '+';
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    details[open] summary::after {
+      content: '−';
+    }
+
+    details ul {
+      margin: 14px 0 0;
+      padding-left: 18px;
+      line-height: 1.55;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    details li {
+      margin-bottom: 8px;
+    }
+
+    .disclaimer {
+      font-size: 0.78rem;
+      color: #64748b;
+      text-align: center;
+      line-height: 1.5;
+      padding: 0 12px;
+    }
+
+    /* Floating Nudge Bubble Next to the Chat Launcher */
+    .chat-nudge {
+      position: fixed;
+      bottom: 26px;
+      right: 88px;
+      background: #ffffff;
+      color: var(--text-main);
+      padding: 10px 15px;
+      border-radius: 14px 14px 4px 14px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+      border: 1px solid #cbd5e1;
+      z-index: 998;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: floatNudge 2.8s ease-in-out infinite;
+    }
+
+    .chat-nudge button {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 0 2px;
+      line-height: 1;
+    }
+
+    @keyframes floatNudge {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @media (max-width: 520px) {
+      header h1 { font-size: 1.55rem; }
+      .card { padding: 18px; }
+      .chat-nudge {
+        right: 82px;
+        bottom: 24px;
+        font-size: 0.78rem;
+        padding: 8px 12px;
+      }
+    }
+
+    /* Upgraded Dialogflow Messenger Theme */
     df-messenger {
-      --df-messenger-bot-message: #e2e8f0;
-      --df-messenger-button-titlebar-color: #0f4c81;
-      --df-messenger-chat-background-color: #ffffff;
+      --df-messenger-button-titlebar-color: #0b4f6c;
+      --df-messenger-button-titlebar-font-color: #ffffff;
+      --df-messenger-chat-background-color: #f8fafc;
+      --df-messenger-bot-message: #ffffff;
+      --df-messenger-user-message: #0b4f6c;
       --df-messenger-font-color: #0f172a;
-      --df-messenger-send-icon: #0f4c81;
-      --df-messenger-user-message: #dbeafe;
+      --df-messenger-send-icon: #0b4f6c;
+      --df-messenger-input-box-color: #ffffff;
+      --df-messenger-input-font-color: #0f172a;
+      --df-messenger-input-placeholder-font-color: #94a3b8;
+      --df-messenger-minimized-chat-close-icon-color: #ffffff;
+      z-index: 999;
     }
   </style>
 </head>
 <body>
 
   <header>
-    <h1>Entero AI Tutor</h1>
-    <p>Interactive Microbiology Learning Companion for <em>Enterococcus faecalis</em></p>
+    <div class="badge">
+      <span class="status-dot"></span>
+      Peer-Reviewed Microbiology Tutor
+    </div>
+    <h1>Entero AI</h1>
+    <p>Interactive learning companion for <em>Enterococcus faecalis</em> stress tolerance, virulence, and clinical infections.</p>
   </header>
 
   <main class="container">
-    <div class="guide-box">
-      <strong>How to Learn with Entero:</strong><br>
-      Click the chat icon in the bottom-right corner and type freely in your own words. You can ask how <em>Enterococcus faecalis</em> survives harsh environments, how its virulence factors and biofilms work, what clinical infections it causes, or type <strong>"quiz me"</strong> to test your understanding.
-    </div>
+    <section class="card">
+      <div class="guide-banner">
+        <strong>How to Use Entero:</strong>
+        Type any question in your own words in the chat window. After any explanation, reply <span class="inline-cmd">tell me more</span> for deeper molecular mechanisms, or type <span class="inline-cmd">quiz me</span> to test your knowledge with a 5-question quiz.
+      </div>
+
+      <div class="section-label">Core Knowledge Modules</div>
+      <div class="topics-grid">
+        <div class="topic-box">
+          <span class="topic-tag">Module 01</span>
+          <h3>Stress Tolerance</h3>
+          <p>Heat shock (62°C), freeze-thaw resilience, 6.5% NaCl osmotic stress, alkaline root canal survival (pH 10–12), and macrophage survival.</p>
+        </div>
+        <div class="topic-box">
+          <span class="topic-tag">Module 02</span>
+          <h3>Virulence &amp; Biofilms</h3>
+          <p>Ebp pili and Ace adhesins, Aggregation Substance (Asc10), <em>fsr</em> quorum sensing, GelE/SprE proteases, and 3D biofilm shielding.</p>
+        </div>
+        <div class="topic-box">
+          <span class="topic-tag">Module 03</span>
+          <h3>Clinical Infections</h3>
+          <p>Catheter-associated UTIs, bacteremia, infective endocarditis, failed endodontic treatments, and intrinsic antibiotic resistance.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Peer-Reviewed Knowledge Base Sources (6 Verified Journals)</summary>
+        <ul>
+          <li>Codelia-Anjum, A., Lerner, L. B., Elterman, D., et al. (2023). Enterococcal Urinary Tract Infections: A Review of the Pathogenicity, Epidemiology, and Treatment. <em>Antibiotics</em>, 12(4), 778.</li>
+          <li>Gaca, A. O., &amp; Lemos, J. A. (2019). Adaptation to Adversity: the Intermingling of Stress Tolerance and Pathogenesis in Enterococci. <em>Microbiology and Molecular Biology Reviews</em>, 83(3).</li>
+          <li>Madsen, K. T., Skov, M. N., Gill, S., &amp; Kemp, M. (2017). Virulence Factors Associated with Enterococcus Faecalis Infective Endocarditis: A Mini Review. <em>The Open Microbiology Journal</em>, 11, 1–11.</li>
+          <li>Ran, S., Liu, B., Jiang, W., Sun, Z., &amp; Liang, J. (2015). Transcriptome analysis of Enterococcus faecalis in response to alkaline stress. <em>Frontiers in Microbiology</em>, 6.</li>
+          <li>Solheim, M., La Rosa, S. L., Mathisen, T., et al. (2014). Transcriptomic and Functional Analysis of NaCl-Induced Stress in Enterococcus faecalis. <em>PLoS ONE</em>, 9(4), e94571.</li>
+          <li>Yue, J., Hua, M., Chen, N., et al. (2022). Role of the fsr Quorum-Sensing System in Enterococcus faecalis Bloodstream Infection. <em>Applied and Environmental Microbiology</em>, 88.</li>
+        </ul>
+      </details>
+    </section>
 
     <p class="disclaimer">
-      Educational Disclaimer: Entero is an academic learning prototype grounded in peer-reviewed microbiology literature and is not a substitute for professional medical diagnosis or clinical treatment.
+      Academic Disclaimer: Entero is an educational microbiology prototype grounded strictly in peer-reviewed literature and is not intended for medical diagnosis or clinical treatment.
     </p>
   </main>
+
+  <!-- Floating Callout Bubble beside the Chat Launcher -->
+  <div class="chat-nudge" id="chatNudge">
+    <span>Ask Entero a question!</span>
+    <button type="button" aria-label="Dismiss" onclick="document.getElementById('chatNudge').style.display='none'">&times;</button>
+  </div>
 
   <!-- Google Dialogflow ES Messenger Integration -->
   <script src="https://www.gstatic.com/dialogflow-console/fast/messenger/bootstrap.js?v=1"></script>
@@ -98,7 +370,14 @@
     chat-title="Entero AI Tutor"
     agent-id="5f993390-2804-470d-aeb7-273480c09cd5"
     language-code="en"
+    expand="true"
   ></df-messenger>
 
-</body>
-</html>
+  <script>
+    // Auto-hide the floating nudge once the user opens or interacts with the chat
+    window.addEventListener('df-messenger-loaded', () => {
+      const dfMessenger = document.querySelector('df-messenger');
+      const nudge = document.getElementById('chatNudge');
+      if (dfMessenger && nudge) {
+        dfMessenger.addEventListener('df-chat-open-changed', (event) => {
+          if (event.detail.isOpen) {
