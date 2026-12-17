@@ -2,81 +2,87 @@
   "topics": {
     "stress_tolerance": {
       "default": {
-        "short": "Enterococcus faecalis is an extreme survivor. It endures temperatures up to 62°C, multiple freeze-thaw cycles (-20°C to 37°C), high salt (6.5% NaCl), and survives inside human macrophages using catalase and peroxidases (Gaca & Lemos, 2019).",
-        "deep": "At the molecular level, it activates ATP-dependent proteases (ClpB, ClpC, ClpE) regulated by CtsR for heat shock, acidic Cold Shock Proteins plus CspR for freezing, and four redox regulators (Spx, PerR, HypR, Rex) alongside AhpCF, Ohr, Tpx, and MsrA/MsrB to neutralize reactive oxygen species inside macrophages (Gaca & Lemos, 2019).",
-        "prompt": "Want to know how it survives harsh dental chemicals at pH 10-12, or should we explore how it attacks human tissues?"
+        "beginner": "E. faecalis is a tough survivor—it can live in high heat, salt, and even inside immune cells.",
+        "summary": "E. faecalis survives up to 62°C, 6.5% NaCl, pH 10–12, and inside host macrophages.",
+        "deep_dive": "Driven by heat-shock chaperones (GroEL/DnaK), membrane remodeling, and proton-pumping ATPases.",
+        "citation": "Gaca & Lemos (2019)"
       },
       "alkaline_ph": {
-        "short": "In root canal treatments, dentists apply calcium hydroxide to create an extreme alkaline environment (pH 10-12). E. faecalis survives this by differentially regulating 613 genes—slowing carbohydrate and amino acid breakdown while boosting nucleotide synthesis and biofilm adhesion (Ran et al., 2015).",
-        "deep": "Transcriptome profiling under pH 10 stress shows 211 upregulated genes and 402 downregulated genes, conserving cellular energy while upregulating peptide ABC transporters and biofilm adhesion inside dentinal tubules (Ran et al., 2015).",
-        "prompt": "That is why it is the primary pathogen behind persistent root canal treatment failure! Ready to test your knowledge with a quick quiz, or check out its virulence factors?"
+        "beginner": "It survives strong alkaline root canal paste by pumping protons inside to stay balanced.",
+        "summary": "In root canals (pH 10–12), it uses proton pumps and membrane changes to survive.",
+        "deep_dive": "613 differentially expressed genes at pH 10 regulate stress chaperones and ABC transporters.",
+        "citation": "Ran et al. (2015)"
       },
       "salt": {
-        "short": "When exposed to high salt (6.5% NaCl), E. faecalis differentially transcribes 515 genes—boosting alkyl hydroperoxide reductase (ahpC) while repressing energy-draining operons to protect its cell envelope (Solheim et al., 2014).",
-        "deep": "By repressing amino acid decarboxylation operons and quorum-sensing protease production during osmotic shock, it conserves energy to maintain cell envelope integrity and endure desiccation on hospital surfaces for months (Solheim et al., 2014; Gaca & Lemos, 2019).",
-        "prompt": "Curious how it uses surface adhesins and biofilms once it enters a patient's body?"
+        "beginner": "It grabs protective molecules so high salt doesn't dry it out on hospital surfaces.",
+        "summary": "It tolerates 6.5% NaCl by accumulating compatible solutes like glycine betaine.",
+        "deep_dive": "NaCl stress triggers osmoprotectant transport genes and cell-envelope modifications.",
+        "citation": "Solheim et al. (2014)"
+      },
+      "heat": {
+        "beginner": "It can survive heat up to 62°C—nearly as hot as fresh coffee.",
+        "summary": "Heat-shock proteins (DnaK, GroEL) protect its enzymes at temperatures up to 62°C.",
+        "deep_dive": "DnaK, GroEL/GroES, and Clp proteases prevent protein aggregation and cross-protect against stress.",
+        "citation": "Gaca & Lemos (2019)"
+      },
+      "macrophage": {
+        "beginner": "It can hide alive inside white blood cells like a Trojan horse.",
+        "summary": "It survives inside macrophages by resisting acid and neutralizing reactive oxygen species.",
+        "deep_dive": "Superoxide dismutase and NADH peroxidase help it endure the phagolysosomal oxidative burst.",
+        "citation": "Gaca & Lemos (2019)"
       }
     },
-    "virulence": {
+    "virulence_factors": {
       "default": {
-        "short": "Instead of fast-acting exotoxins, E. faecalis relies on stealth colonization. It uses surface adhesins (Ace) and hair-like pili (Ebp) to lock onto heart valves or urinary catheters, then builds a protective biofilm (Madsen et al., 2017).",
-        "deep": "Once attached, plasmid-encoded Aggregation Substance (Asc10) clumps bacteria together to transfer antibiotic resistance genes and block neutrophil phagocytosis, while the fsr quorum-sensing system triggers Gelatinase (GelE) and Serine Protease (SprE) to break down host collagen and release extracellular DNA for the biofilm matrix (Madsen et al., 2017; Yue et al., 2022).",
-        "prompt": "Inside a mature biofilm, it becomes markedly tolerant to antibiotics and immune clearance. Want to learn which clinical infections this causes, or try a quiz?"
+        "beginner": "It sticks to surfaces with tiny hooks, builds a slimy shield, and teams up with nearby bacteria.",
+        "summary": "Key factors include adhesins (Ebp pili, Ace, Asc10), fsr quorum sensing, and 3D biofilms.",
+        "deep_dive": "Regulated by sortase-assembled pili, MSCRAMMs, and the fsrABDC locus controlling GelE/SprE.",
+        "citation": "Madsen et al. (2017)"
       },
       "biofilm": {
-        "short": "E. faecalis forms dense 3D biofilms where metabolic dormancy and restricted antibiotic diffusion shield the bacteria from both bactericidal drugs and host immune cells (Madsen et al., 2017; Codelia-Anjum et al., 2023).",
-        "deep": "The fsrA, fsrB, and fsrC quorum-sensing locus responds to the autoinducing peptide GBAP to trigger GelE and SprE proteases, driving controlled bacterial autolysis that releases extracellular DNA to cement the biofilm matrix (Yue et al., 2022; Madsen et al., 2017).",
-        "prompt": "When peripheral cells disperse from a biofilm in the bloodstream, they can seed secondary sites like heart valves. Want to explore clinical infections next?"
+        "beginner": "A biofilm is a slimy fortress that blocks antibiotics from reaching the bacteria.",
+        "summary": "3D biofilms use an extracellular matrix to shield cells from antibiotics and immune cells.",
+        "deep_dive": "Built via Ebp pili, eDNA, and polysaccharides; deep persister cells resist antimicrobials.",
+        "citation": "Codelia-Anjum et al. (2023)"
+      },
+      "fsr": {
+        "beginner": "The fsr system lets bacteria 'text' each other before releasing tissue-damaging enzymes.",
+        "summary": "fsr quorum sensing controls GelE and SprE proteases during bloodstream infections.",
+        "deep_dive": "GBAP pheromone activates FsrC–FsrA to upregulate gelE/sprE, aiding immune evasion.",
+        "citation": "Yue et al. (2022)"
+      },
+      "adhesins": {
+        "beginner": "Adhesins act like Velcro hooks that grip onto catheters, teeth, and heart valves.",
+        "summary": "Ebp pili, Ace, and Asc10 anchor E. faecalis to host tissues and medical devices.",
+        "deep_dive": "Ebp binds fibrinogen; Ace binds collagen/laminin; Asc10 drives bacterial clumping on valves.",
+        "citation": "Madsen et al. (2017)"
       }
     },
     "clinical_infections": {
       "default": {
-        "short": "E. faecalis is a leading cause of catheter-associated urinary tract infections (CAUTIs), bloodstream infections (bacteremia), infective endocarditis (accounting for up to 20% of enterococcal cases), and failed root canals (Madsen et al., 2017; Codelia-Anjum et al., 2023).",
-        "deep": "Indwelling urinary catheters irritate the bladder lining and deposit host fibrinogen onto the catheter surface, which E. faecalis binds via Ebp pili to establish biofilms that can ascend to cause pyelonephritis or urosepsis (Codelia-Anjum et al., 2023; Madsen et al., 2017).",
-        "prompt": "Do you know why standard first-line UTI antibiotics often fail against E. faecalis?"
+        "beginner": "Normally harmless in your gut, it can cause stubborn bladder, tooth, or heart infections.",
+        "summary": "It is a major cause of catheter UTIs, failed root canals, bacteremia, and endocarditis.",
+        "deep_dive": "An opportunistic pathogen exploiting medical devices via biofilms and antibiotic resistance.",
+        "citation": "Codelia-Anjum et al. (2023)"
       },
       "antibiotics": {
-        "short": "Doctors often prescribe cephalosporins or trimethoprim-sulfamethoxazole when suspecting a standard E. coli UTI. However, E. faecalis is intrinsically resistant to both, allowing unchecked bacterial proliferation before lab culture results return (Codelia-Anjum et al., 2023).",
-        "deep": "Because E. faecalis is Gram-positive with low-affinity penicillin-binding proteins and folate-uptake bypass pathways, cephalosporins and trimethoprim-sulfamethoxazole cannot stop it—increasing the risk of progression to bacteremia or infective endocarditis (Codelia-Anjum et al., 2023).",
-        "prompt": "You have covered the core clinical challenge! Ready to take a 5-question quiz to test what you have learned?"
+        "beginner": "Many regular UTI pills bounce off it because its cell wall is built differently.",
+        "summary": "It has intrinsic resistance to cephalosporins, low-level aminoglycosides, and Bactrim.",
+        "deep_dive": "Low-affinity PBP5 blocks cephalosporins; exogenous folate salvage bypasses trimethoprim.",
+        "citation": "Codelia-Anjum et al. (2023)"
+      },
+      "endocarditis": {
+        "beginner": "It can travel in the blood and stick to heart valves in tiny clumps.",
+        "summary": "It forms biofilm vegetations on heart valves using Ace, Ebp pili, and Asc10.",
+        "deep_dive": "Adheres to fibrin/platelet-coated endothelium, evading clearance inside biofilm vegetations.",
+        "citation": "Madsen et al. (2017)"
+      },
+      "root_canal": {
+        "beginner": "It hides in microscopic tooth tunnels and survives strong dental medicine.",
+        "summary": "It causes failed root canals by invading dentinal tubules and resisting calcium hydroxide.",
+        "deep_dive": "Combines starvation survival, biofilm formation, and 613 alkaline-response genes.",
+        "citation": "Ran et al. (2015)"
       }
     }
-  },
-  "quiz": [
-    {
-      "question": "Question 1/5: Why do first-line UTI antibiotics like cephalosporins or trimethoprim-sulfamethoxazole fail against Enterococcus faecalis?",
-      "options": "A) It destroys antibiotics with stomach acid\nB) It is intrinsically resistant due to low-affinity penicillin-binding proteins and folate-uptake bypass pathways\nC) It only infects skin cells",
-      "answer": "b",
-      "keywords": ["intrinsic", "resistant", "penicillin", "folate", "gram-positive", "b"],
-      "explanation": "Correct! Because E. faecalis is Gram-positive with low-affinity penicillin-binding proteins and folate-uptake bypass pathways, cephalosporins and trimethoprim-sulfamethoxazole are ineffective (Codelia-Anjum et al., 2023)."
-    },
-    {
-      "question": "Question 2/5: Which surface structure allows E. faecalis to attach to fibrinogen-coated urinary catheters and damaged heart valves?",
-      "options": "A) Flagella\nB) Ebp pili (endocarditis- and biofilm-associated pili)\nC) Viral spikes",
-      "answer": "b",
-      "keywords": ["ebp", "pili", "adhesin", "b"],
-      "explanation": "Ebp pili bind host fibrinogen deposited on urinary catheters and damaged cardiac valves, initiating biofilm formation (Madsen et al., 2017; Codelia-Anjum et al., 2023)."
-    },
-    {
-      "question": "Question 3/5: How many genes does E. faecalis differentially express to survive extreme alkaline stress (pH 10-12) in root canals?",
-      "options": "A) 12 genes\nB) 613 genes\nC) 5,000 genes",
-      "answer": "b",
-      "keywords": ["613", "b"],
-      "explanation": "Transcriptome analysis revealed 613 differentially expressed genes (211 upregulated and 402 downregulated) under pH 10 stress (Ran et al., 2015)."
-    },
-    {
-      "question": "Question 4/5: Which quorum-sensing system controls Gelatinase (GelE) and Serine Protease (SprE) production in E. faecalis?",
-      "options": "A) The fsr system (fsrA, fsrB, fsrC)\nB) The lac operon\nC) The CRISPR-Cas9 system",
-      "answer": "a",
-      "keywords": ["fsr", "fsra", "gbap", "a"],
-      "explanation": "The fsr quorum-sensing locus responds to the GBAP autoinducing peptide to trigger GelE and SprE secretion for tissue invasion and biofilm scaffolding (Yue et al., 2022)."
-    },
-    {
-      "question": "Question 5/5: Which RNA-binding protein helps E. faecalis survive freeze-thaw cycles as well as macrophage attack?",
-      "options": "A) Hemoglobin\nB) CspR\nC) Insulin",
-      "answer": "b",
-      "keywords": ["cspr", "cold shock", "b"],
-      "explanation": "CspR is an RNA-binding cold-shock protein essential for freeze-thaw survival, starvation endurance, and intracellular survival in macrophages (Gaca & Lemos, 2019)."
-    }
-  ]
+  }
 }
