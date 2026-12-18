@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entero AI — Interactive E. faecalis Anatomy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green-dark: #1b5e43;
+      --green-mid: #2e7d52;
+      --green-light: #66bb6a;
+      --green-soft: #eaf5ee;
+      --teal-book: #2f7d7a;
+      --holo-cyan: #38bdf8;
+      --holo-soft: #e0f2fe;
+      --text-main: #182b23;
+      --text-muted: #4b6358;
+      --border: #cde5d5;
+      --card: #ffffff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #eaf5ee 0%, #f7fbf8 50%, #e0f2fe 100%);
+      color: var(--text-main);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Bar */
+    header {
+      background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 65%, var(--teal-book) 100%);
+      color: #ffffff;
+      padding: 18px 24px;
+      box-shadow: 0 6px 24px rgba(27, 94, 67, 0.2);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand img {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #ffffff;
+      padding: 2px;
+      border: 2px solid var(--holo-cyan);
+      object-fit: cover;
+    }
+
+    .brand h1 { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.01em; }
+    .brand p { font-size: 0.82rem; color: rgba(255, 255, 255, 0.9); margin-top: 2px; }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.6);
+      transition: all 0.16s ease;
+    }
+
+    .back-btn:hover {
+      background: #ffffff;
+      color: var(--green-dark);
+      transform: translateY(-1px);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      max-width: 1120px;
+      width: 94%;
+      margin: 24px auto 40px;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: 22px;
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 32px rgba(27, 94, 67, 0.08);
+      overflow: hidden;
+    }
+
+    .diagram-header {
+      padding: 16px 22px;
+      border-bottom: 1px solid #e5f1e9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .diagram-header h2 { font-size: 1rem; color: var(--green-dark); }
+    .hint {
+      font-size: 0.78rem;
+      color: #0c4a6e;
+      background: var(--holo-soft);
+      border: 1px solid #bae6fd;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    /* Interactive SVG Stage */
+    .svg-stage {
+      padding: 18px;
+      background: radial-gradient(circle at center, #f9fdfb 0%, #eef7f1 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    svg#cellSvg {
+      width: 100%;
+      max-width: 560px;
+      height: auto;
+      display: block;
+    }
+
+    .part-hit {
+      cursor: pointer;
+      transition: filter 0.2s ease, opacity 0.2s ease;
+    }
+
+    .part-hit:hover,
+    .part-hit.active {
+      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.95));
+    }
+
+    /* Quick Component Buttons below SVG */
+    .parts-list {
+      padding: 14px 18px 18px;
+      border-top: 1px solid #e5f1e9;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      background: #ffffff;
+    }
+
+    .part-pill {
+      background: #f5fbf7;
+      border: 1.5px solid #cde5d5;
+      color: var(--green-dark);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .part-pill:hover,
+    .part-pill.active {
+      background: var(--green-mid);
+      border-color: var(--green-mid);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(46, 125, 82, 0.22);
+    }
+
+    /* Right-side Explanation Panel */
+    .info-panel {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: sticky;
+      top: 20px;
+    }
+
+    .zone-badge {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green-dark);
+      border: 1px solid #b6dfc2;
+    }
+
+    .info-title {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--green-dark);
+      letter-spacing: -0.02em;
+    }
+
+    .info-subtitle {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: -10px;
+    }
+
+    .level-box {
+      border-radius: 14px;
+      padding: 13px 15px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .level-box strong {
+      display: block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+
+    .box-beg { background: var(--green-soft); border: 1px solid #b6dfc2; color: #164431; }
+    .box-mod { background: var(--holo-soft); border: 1px solid #bae6fd; color: #0c4a6e; }
+    .box-high { background: #e6f2f1; border: 1px solid #a7d1ce; color: #1a4745; }
+
+    .citation-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      border-top: 1px solid #e5f1e9;
+      padding-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .citation-note span { font-weight: 600; color: var(--green-dark); }
+
+    .fact-bar {
+      max-width: 1120px;
+      width: 94%;
+      margin: 0 auto 30px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <img src="avatar.png" alt="Entero Avatar">
+        <div>
+          <h1><em>E. faecalis</em> Cell Anatomy</h1>
+          <p>Interactive Gram-positive coccus component breakdown</p>
+        </div>
+      </div>
+      <a href="index.html" class="back-btn">&larr; Back to Entero Chat</a>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left: Interactive SVG Diagram -->
+    <section class="panel">
+      <div class="diagram-header">
+        <h2>Interactive Cell Cross-Section</h2>
+        <span class="hint">Hover or tap any part</span>
+      </div>
+
+      <div class="svg-stage">
+        <svg id="cellSvg" viewBox="0 0 600 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive diagram of Enterococcus faecalis">
+          <defs>
+            <radialGradient id="cytoGrad" cx="50%" cy="45%" r="55%">
+              <stop offset="0%" stop-color="#f2fbf5"/>
+              <stop offset="100%" stop-color="#cdebd8"/>
+            </radialGradient>
+            <linearGradient id="wallGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#1b5e43"/>
+              <stop offset="100%" stop-color="#2e7d52"/>
+            </linearGradient>
+            <linearGradient id="biofilmGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#a7f3d0" stop-opacity="0.55"/>
+              <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0.45"/>
+            </linearGradient>
+          </defs>
+
+          <!-- 1. Biofilm / Capsule Matrix (Outer Halo) -->
+          <g class="part-hit" data-part="biofilm">
+            <ellipse cx="300" cy="220" rx="225" ry="152" fill="url(#biofilmGrad)" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="10 7"/>
+            <circle cx="112" cy="145" r="7" fill="#38bdf8" opacity="0.45"/>
+            <circle cx="485" cy="130" r="9" fill="#38bdf8" opacity="0.4"/>
+            <circle cx="470" cy="312" r="6" fill="#66bb6a" opacity="0.5"/>
+            <circle cx="122" cy="295" r="8" fill="#66bb6a" opacity="0.45"/>
+          </g>
+
+          <!-- 2. Ebp Pili (Hair-like filaments sticking out) -->
+          <g class="part-hit" data-part="pili" stroke="#1b5e43" stroke-width="4.5" stroke-linecap="round" fill="none">
+            <path d="M126 175 Q92 162 66 144"/>
+            <path d="M120 220 Q80 222 52 220"/>
+            <path d="M132 268 Q94 282 70 302"/>
+            <path d="M474 175 Q510 162 536 144"/>
+            <path d="M480 220 Q520 222 548 220"/>
+            <path d="M468 268 Q506 282 530 302"/>
+            <path d="M235 90 Q222 56 206 36"/>
+            <path d="M365 90 Q378 56 394 36"/>
+            <path d="M245 352 Q232 384 216 404"/>
+            <path d="M355 352 Q368 384 384 404"/>
+          </g>
+
+          <!-- 3. Thick Gram-Positive Peptidoglycan Cell Wall -->
+          <g class="part-hit" data-part="cell_wall">
+            <ellipse cx="300" cy="220" rx="184" ry="126" fill="url(#wallGrad)"/>
+            <!-- Peptidoglycan texture ring -->
+            <ellipse cx="300" cy="220" rx="172" ry="114" fill="none" stroke="#66bb6a" stroke-width="4" stroke-dasharray="14 8" opacity="0.5"/>
+          </g>
+
+          <!-- 4. Surface Adhesins (Ace / Asc10 hooks on wall surface) -->
+          <g class="part-hit" data-part="adhesins" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.5">
+            <circle cx="176" cy="118" r="8"/>
+            <circle cx="300" cy="92" r="8"/>
+            <circle cx="424" cy="118" r="8"/>
+            <circle cx="176" cy="322" r="8"/>
+            <circle cx="300" cy="348" r="8"/>
+            <circle cx="424" cy="322" r="8"/>
+          </g>
+
+          <!-- 5. Plasma Membrane (Inner lipid bilayer with proton pumps) -->
+          <g class="part-hit" data-part="membrane">
+            <ellipse cx="300" cy="220" rx="154" ry="98" fill="#0ea5e9"/>
+            <ellipse cx="300" cy="220" rx="146" ry="90" fill="#fef08a"/>
+            <!-- Small proton pump blocks -->
+            <rect x="292" y="121" width="16" height="12" rx="3" fill="#0284c7"/>
+            <rect x="292" y="307" width="16" height="12" rx="3" fill="#0284c7"/>
+            <rect x="145" y="212" width="12" height="16" rx="3" fill="#0284c7"/>
+            <rect x="443" y="212" width="12" height="16" rx="3" fill="#0284c7"/>
+          </g>
+
+          <!-- 6. Cytoplasm -->
+          <g class="part-hit" data-part="cytoplasm">
+            <ellipse cx="300" cy="220" rx="142" ry="86" fill="url(#cytoGrad)"/>
+          </g>
+
+          <!-- 7. Nucleoid (Tangled Chromosomal DNA) -->
+          <g class="part-hit" data-part="nucleoid">
+            <path d="M235 205 C215 170, 275 155, 290 190 C305 225, 250 250, 285 268 C320 285, 365 240, 345 205 C325 170, 360 155, 375 190 C390 225, 330 275, 270 250 C220 230, 255 215, 235 205 Z"
+                  fill="none" stroke="#1d4ed8" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+            <path d="M250 220 C275 185, 315 245, 340 210 C358 184, 305 162, 290 198"
+                  fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+          </g>
+
+          <!-- 8. Plasmids (Extra-chromosomal DNA rings) -->
+          <g class="part-hit" data-part="plasmid">
+            <circle cx="205" cy="188" r="16" fill="none" stroke="#0d9488" stroke-width="4.5"/>
+            <circle cx="205" cy="188" r="10" fill="#ccfbf1" opacity="0.7"/>
+            <circle cx="398" cy="252" r="14" fill="none" stroke="#0d9488" stroke-width="4.5"/>
+            <circle cx="398" cy="252" r="8" fill="#ccfbf1" opacity="0.7"/>
+          </g>
+
+          <!-- 9. 70S Ribosomes -->
+          <g class="part-hit" data-part="ribosomes" fill="#1b5e43">
+            <circle cx="195" cy="248" r="5.5"/>
+            <circle cx="215" cy="264" r="5"/>
+            <circle cx="242" cy="166" r="5"/>
+            <circle cx="322" cy="154" r="5.5"/>
+            <circle cx="398" cy="176" r="5.5"/>
+            <circle cx="412" cy="202" r="5"/>
+            <circle cx="362" cy="276" r="5.5"/>
+            <circle cx="268" cy="284" r="5"/>
+            <circle cx="178" cy="222" r="5"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Quick-select pills so users can also tap by name -->
+      <div class="parts-list" id="partsList"></div>
+    </section>
+
+    <!-- Right: Dynamic Component Info Card -->
+    <aside class="panel info-panel" id="infoPanel">
+      <span class="zone-badge" id="zoneBadge">Select a Component</span>
+      <h2 class="info-title" id="infoTitle">Peptidoglycan Cell Wall</h2>
+      <p class="info-subtitle" id="infoSubtitle">Thick Gram-positive armor</p>
+
+      <div class="level-box box-beg">
+        <strong>Beginner Explanation</strong>
+        <span id="infoBeg"></span>
+      </div>
+
+      <div class="level-box box-mod">
+        <strong>Function &amp; Clinical Role</strong>
+        <span id="infoMod"></span>
+      </div>
+
+      <div class="level-box box-high">
+        <strong>Molecular Deep Dive</strong>
+        <span id="infoHigh"></span>
+      </div>
+
+      <div class="citation-note">
+        Source: <span id="infoCite"></span>
+      </div>
+    </aside>
+  </main>
+
+  <div class="fact-bar">
+    <strong>Why no flagella or outer membrane?</strong> Unlike Gram-negative bacteria (e.g., <em>E. coli</em>), <em>E. faecalis</em> is a <strong>non-motile, Gram-positive ovoid coccus</strong>. It relies on adhesins, biofilms, and stress-tolerance armor rather than swimming.
+  </div>
+
+  <script>
+    const components = {
+      biofilm: {
+        label: "Biofilm Matrix",
+        zone: "External Layer",
+        title: "Biofilm / Extracellular Matrix",
+        subtitle: "Protective slimy fortress",
+        beg: "A sticky, slimy shield that wraps around groups of bacteria so antibiotics and white blood cells can't easily reach them.",
+        mod: "A 3D community embedded in extracellular polymeric substances (EPS) that protects E. faecalis on urinary catheters, heart valves, and inside root canals.",
+        high: "Composed of eDNA, exopolysaccharides, and Ebp pili; deep-layer persister cells enter low-metabolism states that confer high antibiotic tolerance.",
+        cite: "Codelia-Anjum et al. (2023)"
+      },
+      pili: {
+        label: "Ebp Pili",
+        zone: "External Appendage",
+        title: "Ebp Pili (Hair-like Fibers)",
+        subtitle: "Endocarditis & biofilm-associated pili",
+        beg: "Tiny hair-like grappling hooks that let E. faecalis grab onto plastic catheters and heart valves so it doesn't get washed away.",
+        mod: "Critical for attachment to fibrinogen-coated urinary catheters (causing CAUTIs) and initiating biofilm formation on host tissues.",
+        high: "Sortase-assembled surface filaments (EbpA/B/C); the tip adhesin EbpA contains a metal-ion-dependent adhesion site (MIDAS) that binds host fibrinogen.",
+        cite: "Codelia-Anjum et al. (2023); Madsen et al. (2017)"
+      },
+      adhesins: {
+        label: "Ace & Asc10",
+        zone: "Surface Proteins",
+        title: "Surface Adhesins (Ace & Asc10)",
+        subtitle: "Targeted tissue anchors",
+        beg: "Microscopic Velcro pads on the bacterium's coat that stick specifically to heart valves and tooth surfaces.",
+        mod: "Ace binds collagen and laminin in damaged tissues; Asc10 (aggregation substance) helps bacteria clump together and resist being eaten by immune cells.",
+        high: "MSCRAMM-family adhesins enhance colonization of platelet-fibrin vegetations in infective endocarditis and promote intracellular survival within macrophages.",
+        cite: "Madsen et al. (2017); Gaca & Lemos (2019)"
+      },
+      cell_wall: {
+        label: "Cell Wall",
+        zone: "Cell Envelope",
+        title: "Peptidoglycan Cell Wall",
+        subtitle: "Thick Gram-positive armor",
+        beg: "An extra-thick outer brick wall that gives E. faecalis its round shape and makes many regular antibiotics and cleaners bounce off.",
+        mod: "Provides structural strength against osmotic pressure (6.5% NaCl) and houses low-affinity proteins that block cephalosporin antibiotics.",
+        high: "Multi-layered peptidoglycan cross-linked with lipoteichoic acids; low-affinity PBP5 mediates intrinsic β-lactam/cephalosporin resistance.",
+        cite: "Gaca & Lemos (2019); Codelia-Anjum et al. (2023)"
+      },
+      membrane: {
+        label: "Plasma Membrane",
+        zone: "Cell Envelope",
+        title: "Plasma Membrane & Proton Pumps",
+        subtitle: "pH & salt gatekeeper",
+        beg: "A smart inner skin with tiny pumps that keep the inside balanced—even inside super-alkaline root canal medicine.",
+        mod: "Controls what enters and exits the cell, generates energy (ATP), and pumps protons to survive pH 10–12 alkaline stress and 6.5% NaCl.",
+        high: "F0F1-ATPase proton pumps maintain cytoplasmic pH homeostasis while membrane lipid remodeling and osmoprotectant transporters (opu/pro) protect against salt stress.",
+        cite: "Ran et al. (2015); Solheim et al. (2014)"
+      },
+      cytoplasm: {
+        label: "Cytoplasm",
+        zone: "Internal Zone",
+        title: "Cytoplasm",
+        subtitle: "Gel-like command center",
+        beg: "The thick jelly-like fluid filling the inside of the cell where all the chemical work and survival reactions happen.",
+        mod: "Suspends DNA, ribosomes, and stress-response enzymes (like heat-shock proteins and antioxidants) that keep the bacterium alive at up to 62°C.",
+        high: "Contains GroEL/DnaK chaperones, superoxide dismutase (SodA), and NADH peroxidase (Npr) to neutralize oxidative stress inside host macrophages.",
+        cite: "Gaca & Lemos (2019)"
+      },
+      nucleoid: {
+        label: "Nucleoid (DNA)",
+        zone: "Internal Zone",
+        title: "Nucleoid (Chromosomal DNA)",
+        subtitle: "Master genetic blueprint",
+        beg: "The cell's tangled instruction manual—unlike human cells, bacteria don't lock their DNA inside a nucleus.",
+        mod: "Stores the core genes needed for growth, stress survival, metabolism, and sensing when enough bacteria are nearby to attack (fsr quorum sensing).",
+        high: "At alkaline pH 10, 613 chromosomal genes shift expression; the chromosomal fsrABDC locus regulates GBAP pheromone signaling and GelE/SprE proteases.",
+        cite: "Ran et al. (2015); Yue et al. (2022)"
+      },
+      plasmid: {
+        label: "Plasmids",
+        zone: "Internal Zone",
+        title: "Plasmids (Bonus DNA Rings)",
+        subtitle: "Shareable upgrade packs",
+        beg: "Small circular 'USB drives' of extra DNA that bacteria can trade with each other to gain superpowers like antibiotic resistance.",
+        mod: "Often carry genes for vancomycin resistance (VRE) and cytolysin toxin, making hospital strains much harder to treat.",
+        high: "Pheromone-responsive conjugative plasmids transfer virulence operons (e.g., cyl) and acquired resistance clusters (vanA/vanB replacing D-Ala-D-Ala with D-Ala-D-Lac).",
+        cite: "Codelia-Anjum et al. (2023); Madsen et al. (2017)"
+      },
+      ribosomes: {
+        label: "70S Ribosomes",
+        zone: "Internal Zone",
+        title: "70S Ribosomes",
+        subtitle: "Protein-building factories",
+        beg: "Tiny dotted factories inside the cell that build all the hooks, shields, and survival proteins the bacterium needs.",
+        mod: "Synthesize bacterial proteins (including stress chaperones and virulence factors) and are smaller than human 80S ribosomes.",
+        high: "Prokaryotic 70S (30S + 50S) complexes; serve as selective targets for antibiotics such as linezolid (used against VRE) without harming human ribosomes.",
+        cite: "Codelia-Anjum et al. (2023)"
+      }
+    };
+
+    const partsList = document.getElementById('partsList');
+    const zoneBadge = document.getElementById('zoneBadge');
+    const infoTitle = document.getElementById('infoTitle');
+    const infoSubtitle = document.getElementById('infoSubtitle');
+    const infoBeg = document.getElementById('infoBeg');
+    const infoMod = document.getElementById('infoMod');
+    const infoHigh = document.getElementById('infoHigh');
+    const infoCite = document.getElementById('infoCite');
+
+    function selectPart(key) {
+      const data = components[key];
+      if (!data) return;
+
+      zoneBadge.textContent = data.zone;
+      infoTitle.textContent = data.title;
+      infoSubtitle.textContent = data.subtitle;
+      infoBeg.textContent = data.beg;
+      infoMod.textContent = data.mod;
+      infoHigh.textContent = data.high;
+      infoCite.textContent = data.cite;
+
+      document.querySelectorAll('.part-hit').forEach(el => {
+        el.classList.toggle('active', el.dataset.part === key);
+      });
+      document.querySelectorAll('.part-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.part === key);
+      });
+    }
+
+    // Build quick-select pills
+    Object.entries(components).forEach(([key, val]) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'part-pill';
+      btn.dataset.part = key;
+      btn.textContent = val.label;
+      btn.addEventListener('mouseenter', () => selectPart(key));
+      btn.addEventListener('click', () => selectPart(key));
+      partsList.appendChild(btn);
+    });
+
+    // Wire up SVG hover & click
+    document.querySelectorAll('.part-hit').forEach(el => {
+      const key = el.dataset.part;
+      el.addEventListener('mouseenter', () => selectPart(key));
+      el.addEventListener('click', () => selectPart(key));
+    });
+
+    // Default initial view
+    selectPart('cell_wall');
+  </script>
+</body>
+</html>

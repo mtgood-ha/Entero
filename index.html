@@ -181,6 +181,33 @@
     .topic-box h3 { margin-bottom: 5px; font-size: 0.98rem; color: var(--green-dark); }
     .topic-box p { font-size: 0.84rem; color: var(--text-muted); line-height: 1.45; }
 
+    /* Interactive Anatomy CTA Button */
+    .anatomy-cta-wrap {
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .anatomy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 12px 24px;
+      border-radius: 999px;
+      border: 2px solid var(--holo-cyan);
+      box-shadow: 0 6px 18px rgba(27, 94, 67, 0.22);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .anatomy-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(27, 94, 67, 0.28), 0 0 14px rgba(56, 189, 248, 0.35);
+    }
+
     details { font-size: 0.84rem; color: var(--text-muted); }
     summary { cursor: pointer; font-weight: 600; color: var(--green-dark); }
     details ul { margin: 12px 0 0; padding-left: 18px; line-height: 1.5; }
@@ -424,7 +451,7 @@
 </head>
 <body>
 
-  <!-- Background Page (Modules, Levels & Sources) -->
+  <!-- Background Page (Modules, Levels, Anatomy Button & Sources) -->
   <header>
     <div class="hero-inner">
       <div class="avatar-frame">
@@ -473,6 +500,12 @@
           <h3>Clinical Context</h3>
           <p>Catheter UTIs, infective endocarditis, failed root canals, and antibiotic resistance.</p>
         </div>
+      </div>
+
+      <div class="anatomy-cta-wrap">
+        <a href="anatomy.html" class="anatomy-btn">
+          🔬 Explore Interactive <em>E. faecalis</em> Anatomy &rarr;
+        </a>
       </div>
     </section>
 
