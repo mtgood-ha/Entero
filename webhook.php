@@ -20,6 +20,15 @@ $parameters = $queryResult['parameters'] ?? [];
 $outputContexts = $queryResult['outputContexts'] ?? [];
 $userQuery = trim($queryResult['queryText'] ?? '');
 
+function normalizeText(string $s): string {
+    $s = strtolower(trim($s));
+    $s = preg_replace('/[^a-z0-9\s]/', '', $s);
+    $s = preg_replace('/\s+/', ' ', $s);
+    return trim($s);
+}
+
+$qClean = normalizeText($userQuery);
+
 function getContextParams(array $contexts, string $targetName): array {
     foreach ($contexts as $ctx) {
         if (isset($ctx['name']) && str_ends_with($ctx['name'], '/contexts/' . $targetName)) {
@@ -29,34 +38,13 @@ function getContextParams(array $contexts, string $targetName): array {
     return [];
 }
 
-function makeChips(array $labels): array {
-    $options = [];
-    foreach ($labels as $label) {
-        $options[] = ["text" => $label];
-    }
-    return [
-        "payload" => [
-            "richContent" => [[
-                [
-                    "type" => "chips",
-                    "options" => $options
-                ]
-            ]]
-        ]
-    ];
-}
-
 function sendResponse(string $text, array $chips = [], array $nextContexts = []): void {
-    $messages = [
-        ["text" => ["text" => [$text]]]
-    ];
+    $messages = [["text" => ["text" => [$text]]]];
     if (!empty($chips)) {
-        $messages[] = makeChips($chips);
+        $options = array_map(fn($l) => ["text" => $l], $chips);
+        $messages[] = ["payload" => ["richContent" => [[["type" => "chips", "options" => $options]]]]];
     }
-    $payload = [
-        "fulfillmentText" => $text,
-        "fulfillmentMessages" => $messages
-    ];
+    $payload = ["fulfillmentText" => $text, "fulfillmentMessages" => $messages];
     if (!empty($nextContexts)) {
         $payload["outputContexts"] = $nextContexts;
     }
@@ -64,10 +52,16 @@ function sendResponse(string $text, array $chips = [], array $nextContexts = [])
     exit;
 }
 
+function pickLevelText(array $entry, string $level): string {
+    if ($level === 'beginner') return $entry['beginner'] ?? ($entry['summary'] ?? '');
+    if ($level === 'high') return $entry['deep_dive'] ?? ($entry['summary'] ?? '');
+    return $entry['summary'] ?? '';
+}
+
 $levelCtx = getContextParams($outputContexts, 'ctx_user_level');
 $userLevel = strtolower($levelCtx['level'] ?? 'moderate');
 
-// 1. TIME-BASED GREETING + LEVEL PICKER
+// 1. WELCOME — HAS CHIPS
 if ($intentName === 'Default Welcome Intent') {
     $hour = (int) date('G');
     if ($hour >= 5 && $hour < 12) $greeting = "Good morning";
@@ -75,16 +69,17 @@ if ($intentName === 'Default Welcome Intent') {
     elseif ($hour >= 18 && $hour < 22) $greeting = "Good evening";
     else $greeting = "Good night";
 
-    $text = "$greeting! I'm Entero, your E. faecalis tutor (not medical advice). Pick your level:";
-    sendResponse($text, ["Beginner", "Moderate", "High"]);
+    sendResponse(
+        "$greeting! I'm Entero, your E. faecalis tutor (not medical advice). Pick your level:",
+        ["Beginner", "Moderate", "High"]
+    );
 }
 
-// 2. SET LEARNING LEVEL
+// 2. SET LEVEL — NO CHIPS
 elseif ($intentName === 'Set_Level') {
-    $q = strtolower($userQuery);
-    if (str_contains($q, 'beg') || str_contains($q, 'easy') || str_contains($q, 'basic')) {
+    if (str_contains($qClean, 'beg') || str_contains($qClean, 'easy') || str_contains($qClean, 'basic')) {
         $level = 'beginner';
-    } elseif (str_contains($q, 'high') || str_contains($q, 'adv') || str_contains($q, 'hard') || str_contains($q, 'pro')) {
+    } elseif (str_contains($qClean, 'high') || str_contains($qClean, 'adv') || str_contains($qClean, 'hard') || str_contains($qClean, 'pro')) {
         $level = 'high';
     } else {
         $level = 'moderate';
@@ -96,64 +91,14 @@ elseif ($intentName === 'Set_Level') {
         "parameters" => ["level" => $level]
     ]];
 
-    $text = "Level set to " . ucfirst($level) . "! What do you want to learn?";
-    sendResponse($text, ["Stress tolerance", "Virulence & biofilms", "Clinical infections", "Quiz me"], $nextContexts);
+    sendResponse(
+        "Level set to " . ucfirst($level) . ". Ask or paste any E. faecalis question, or type 'quiz me'.",
+        [],
+        $nextContexts
+    );
 }
 
-// 3. CORE KNOWLEDGE MODULES (Short, Adaptive Replies)
-elseif (in_array($intentName, ['Learn_Stress_Tolerance', 'Learn_Virulence', 'Learn_Clinical_Infections'], true)) {
-    $topicMap = [
-        'Learn_Stress_Tolerance'    => ['topic' => 'stress_tolerance',    'param' => 'subtopic_stress'],
-        'Learn_Virulence'           => ['topic' => 'virulence_factors',   'param' => 'subtopic_virulence'],
-        'Learn_Clinical_Infections' => ['topic' => 'clinical_infections', 'param' => 'subtopic_clinical']
-    ];
-
-    $topicKey = $topicMap[$intentName]['topic'];
-    $paramName = $topicMap[$intentName]['param'];
-    $subtopicKey = !empty($parameters[$paramName]) ? $parameters[$paramName] : 'default';
-    if (!isset($kb['topics'][$topicKey][$subtopicKey])) $subtopicKey = 'default';
-
-    $entry = $kb['topics'][$topicKey][$subtopicKey];
-    $citation = $entry['citation'] ?? "";
-
-    if ($userLevel === 'beginner') {
-        $body = $entry['beginner'] ?? ($entry['summary'] ?? "");
-    } elseif ($userLevel === 'high') {
-        $body = $entry['deep_dive'] ?? ($entry['summary'] ?? "");
-    } else {
-        $body = $entry['summary'] ?? "";
-    }
-
-    $text = $body . ($citation ? " ($citation)" : "");
-
-    $nextContexts = [[
-        "name" => "$session/contexts/ctx_active_topic",
-        "lifespanCount" => 3,
-        "parameters" => [
-            "active_topic" => $topicKey,
-            "active_subtopic" => $subtopicKey
-        ]
-    ]];
-
-    sendResponse($text, ["Tell me more", "Quiz me", "Change level"], $nextContexts);
-}
-
-// 4. FOLLOW-UP DEEP DIVE
-elseif ($intentName === 'FollowUp_More_Detail') {
-    $activeParams = getContextParams($outputContexts, 'ctx_active_topic');
-    $topicKey = $activeParams['active_topic'] ?? '';
-    $subtopicKey = $activeParams['active_subtopic'] ?? 'default';
-
-    if ($topicKey !== '' && isset($kb['topics'][$topicKey][$subtopicKey]['deep_dive'])) {
-        $entry = $kb['topics'][$topicKey][$subtopicKey];
-        $text = $entry['deep_dive'] . (!empty($entry['citation']) ? " (" . $entry['citation'] . ")" : "");
-        sendResponse($text, ["Quiz me", "Stress tolerance", "Virulence & biofilms", "Clinical infections"]);
-    } else {
-        sendResponse("Pick a topic first!", ["Stress tolerance", "Virulence & biofilms", "Clinical infections"]);
-    }
-}
-
-// 5. PROGRESSIVE QUIZ
+// 3. QUIZ START — HAS CHIPS (A, B, C)
 elseif ($intentName === 'Quiz_Start') {
     $quizBank = [
         'beginner' => [
@@ -174,18 +119,20 @@ elseif ($intentName === 'Quiz_Start') {
     $q1 = $selected[0];
     $total = count($selected);
 
-    $text = ucfirst($userLevel) . " Quiz (1/$total):\n" . $q1['question'] . "\n" . implode("\n", $q1['options']);
-
     $nextContexts = [[
         "name" => "$session/contexts/ctx_quiz_active",
         "lifespanCount" => 5,
         "parameters" => ["q_index" => 0, "score" => 0, "quiz_level" => $userLevel]
     ]];
 
-    sendResponse($text, ["A", "B", "C"], $nextContexts);
+    sendResponse(
+        ucfirst($userLevel) . " Quiz (1/$total):\n" . $q1['question'] . "\n" . implode("\n", $q1['options']),
+        ["A", "B", "C"],
+        $nextContexts
+    );
 }
 
-// 6. GRADE QUIZ & ADVANCE
+// 4. QUIZ ANSWER — HAS CHIPS
 elseif ($intentName === 'Quiz_Answer') {
     $quizState = getContextParams($outputContexts, 'ctx_quiz_active');
     $qLevel = $quizState['quiz_level'] ?? $userLevel;
@@ -212,11 +159,11 @@ elseif ($intentName === 'Quiz_Answer') {
     $currentQ = $selected[$idx] ?? null;
 
     if (!$currentQ) {
-        sendResponse("No active quiz. Want to start one?", ["Quiz me", "Stress tolerance", "Virulence & biofilms"]);
+        sendResponse("No active quiz. Want to start one?", ["Quiz me"]);
     }
 
-    $cleanAns = strtoupper(trim($userQuery));
-    $isCorrect = ($cleanAns === $currentQ['answer'] || str_starts_with($cleanAns, $currentQ['answer'] . ')'));
+    $cleanAns = strtoupper($qClean);
+    $isCorrect = ($cleanAns === $currentQ['answer']);
     if ($isCorrect) {
         $score++;
         $feedback = "Correct! " . $currentQ['explanation'];
@@ -227,31 +174,91 @@ elseif ($intentName === 'Quiz_Answer') {
     $nextIdx = $idx + 1;
     if ($nextIdx < $total) {
         $nextQ = $selected[$nextIdx];
-        $text = "$feedback\n\n(" . ($nextIdx + 1) . "/$total) " . $nextQ['question'] . "\n" . implode("\n", $nextQ['options']);
         $nextContexts = [[
             "name" => "$session/contexts/ctx_quiz_active",
             "lifespanCount" => 5,
             "parameters" => ["q_index" => $nextIdx, "score" => $score, "quiz_level" => $qLevel]
         ]];
-        sendResponse($text, ["A", "B", "C"], $nextContexts);
+        sendResponse(
+            "$feedback\n\n(" . ($nextIdx + 1) . "/$total) " . $nextQ['question'] . "\n" . implode("\n", $nextQ['options']),
+            ["A", "B", "C"],
+            $nextContexts
+        );
     } else {
         $percent = round(($score / $total) * 100);
-        $text = "$feedback\n\nDone! Score: $score/$total ($percent%).";
         $nextContexts = [[
             "name" => "$session/contexts/ctx_quiz_active",
             "lifespanCount" => 0
         ]];
-        sendResponse($text, ["Change level", "Quiz me", "Stress tolerance", "Clinical infections"], $nextContexts);
+        sendResponse(
+            "$feedback\n\nDone! Score: $score/$total ($percent%).",
+            ["Quiz me", "Change level"],
+            $nextContexts
+        );
     }
 }
 
-// 7. GRACEFUL FALLBACK
-else {
-    $text = "I can't answer that yet—I only teach E. faecalis! Try one of these:";
-    sendResponse($text, [
+// 5. FOLLOW-UP ("Tell me more") — NO CHIPS
+elseif ($intentName === 'FollowUp_More_Detail') {
+    $activeParams = getContextParams($outputContexts, 'ctx_active_topic');
+    $topicKey = $activeParams['active_topic'] ?? '';
+    $subtopicKey = $activeParams['active_subtopic'] ?? 'default';
+
+    if ($topicKey !== '' && isset($kb['topics'][$topicKey][$subtopicKey]['deep_dive'])) {
+        $entry = $kb['topics'][$topicKey][$subtopicKey];
+        $text = $entry['deep_dive'] . (!empty($entry['citation']) ? " (" . $entry['citation'] . ")" : "") . "\n\nAnything else you want to learn?";
+        sendResponse($text);
+    } else {
+        sendResponse("Ask about a topic first, then say 'tell me more'.");
+    }
+}
+
+// 6. DIRECT "question: answer" LOOKUP FROM kb_entero.json ("qa")
+if (!empty($kb['qa']) && $qClean !== '') {
+    foreach ($kb['qa'] as $question => $answer) {
+        $keyClean = normalizeText($question);
+        if ($qClean === $keyClean || str_contains($qClean, $keyClean) || str_contains($keyClean, $qClean)) {
+            sendResponse($answer . "\n\nAnything else you want to learn?");
+        }
+    }
+}
+
+// 7. CORE KNOWLEDGE MODULES (Beginner / Moderate / High) — NO CHIPS
+if (in_array($intentName, ['Learn_Stress_Tolerance', 'Learn_Virulence', 'Learn_Clinical_Infections'], true)) {
+    $topicMap = [
+        'Learn_Stress_Tolerance'    => ['topic' => 'stress_tolerance',    'param' => 'subtopic_stress'],
+        'Learn_Virulence'           => ['topic' => 'virulence_factors',   'param' => 'subtopic_virulence'],
+        'Learn_Clinical_Infections' => ['topic' => 'clinical_infections', 'param' => 'subtopic_clinical']
+    ];
+
+    $topicKey = $topicMap[$intentName]['topic'];
+    $paramName = $topicMap[$intentName]['param'];
+    $subtopicKey = !empty($parameters[$paramName]) ? $parameters[$paramName] : 'default';
+    if (!isset($kb['topics'][$topicKey][$subtopicKey])) $subtopicKey = 'default';
+
+    $entry = $kb['topics'][$topicKey][$subtopicKey];
+    $citation = $entry['citation'] ?? "";
+    $body = pickLevelText($entry, $userLevel);
+
+    $nextContexts = [[
+        "name" => "$session/contexts/ctx_active_topic",
+        "lifespanCount" => 3,
+        "parameters" => [
+            "active_topic" => $topicKey,
+            "active_subtopic" => $subtopicKey
+        ]
+    ]];
+
+    sendResponse($body . ($citation ? " ($citation)" : "") . "\n\nAnything else you want to learn?", [], $nextContexts);
+}
+
+// 8. FALLBACK — HAS CHIPS
+sendResponse(
+    "I can't answer that yet—I only teach E. faecalis! Try one of these:",
+    [
         "How does it survive high pH?",
         "What are its virulence factors?",
         "Why do UTI antibiotics fail?",
         "Quiz me"
-    ]);
-}
+    ]
+);

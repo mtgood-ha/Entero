@@ -2,33 +2,33 @@
   "topics": {
     "stress_tolerance": {
       "default": {
-        "beginner": "E. faecalis is a tough survivor—it can live in high heat, salt, and even inside immune cells.",
-        "summary": "E. faecalis survives up to 62°C, 6.5% NaCl, pH 10–12, and inside host macrophages.",
-        "deep_dive": "Driven by heat-shock chaperones (GroEL/DnaK), membrane remodeling, and proton-pumping ATPases.",
+        "beginner": "E. faecalis is a tough survivor—it can live in high heat, salt, strong cleaners, and even inside immune cells.",
+        "summary": "E. faecalis survives up to 62°C, 6.5% NaCl, pH 10–12, starvation, and inside host macrophages.",
+        "deep_dive": "Driven by heat-shock chaperones (GroEL/DnaK), membrane remodeling, proton-pumping ATPases, and oxidative stress defenses.",
         "citation": "Gaca & Lemos (2019)"
       },
       "alkaline_ph": {
-        "beginner": "It survives strong alkaline root canal paste by pumping protons inside to stay balanced.",
-        "summary": "In root canals (pH 10–12), it uses proton pumps and membrane changes to survive.",
-        "deep_dive": "613 differentially expressed genes at pH 10 regulate stress chaperones and ABC transporters.",
+        "beginner": "It survives strong alkaline root canal paste by pumping protons inside to keep its balance.",
+        "summary": "In root canals (pH 10–12), it uses proton pumps and membrane changes to survive calcium hydroxide.",
+        "deep_dive": "613 differentially expressed genes at pH 10 regulate stress chaperones, ABC transporters, and cell-envelope homeostasis.",
         "citation": "Ran et al. (2015)"
       },
       "salt": {
         "beginner": "It grabs protective molecules so high salt doesn't dry it out on hospital surfaces.",
         "summary": "It tolerates 6.5% NaCl by accumulating compatible solutes like glycine betaine.",
-        "deep_dive": "NaCl stress triggers osmoprotectant transport genes and cell-envelope modifications.",
+        "deep_dive": "NaCl stress triggers osmoprotectant transport genes (opu/pro loci) and cell-envelope modifications.",
         "citation": "Solheim et al. (2014)"
       },
       "heat": {
-        "beginner": "It can survive heat up to 62°C—nearly as hot as fresh coffee.",
+        "beginner": "It can survive heat up to 62°C—nearly as hot as a freshly brewed cup of coffee.",
         "summary": "Heat-shock proteins (DnaK, GroEL) protect its enzymes at temperatures up to 62°C.",
-        "deep_dive": "DnaK, GroEL/GroES, and Clp proteases prevent protein aggregation and cross-protect against stress.",
+        "deep_dive": "DnaK, GroEL/GroES, and Clp proteases prevent protein aggregation and cross-protect against acid and oxidative stress.",
         "citation": "Gaca & Lemos (2019)"
       },
       "macrophage": {
         "beginner": "It can hide alive inside white blood cells like a Trojan horse.",
         "summary": "It survives inside macrophages by resisting acid and neutralizing reactive oxygen species.",
-        "deep_dive": "Superoxide dismutase and NADH peroxidase help it endure the phagolysosomal oxidative burst.",
+        "deep_dive": "Superoxide dismutase (SodA), NADH peroxidase (Npr), and catalase-like activity help it endure the phagolysosomal oxidative burst.",
         "citation": "Gaca & Lemos (2019)"
       }
     },
@@ -36,53 +36,74 @@
       "default": {
         "beginner": "It sticks to surfaces with tiny hooks, builds a slimy shield, and teams up with nearby bacteria.",
         "summary": "Key factors include adhesins (Ebp pili, Ace, Asc10), fsr quorum sensing, and 3D biofilms.",
-        "deep_dive": "Regulated by sortase-assembled pili, MSCRAMMs, and the fsrABDC locus controlling GelE/SprE.",
+        "deep_dive": "Regulated by sortase-assembled pili, MSCRAMMs, and the fsrABDC locus controlling GelE and SprE proteases.",
         "citation": "Madsen et al. (2017)"
       },
       "biofilm": {
-        "beginner": "A biofilm is a slimy fortress that blocks antibiotics from reaching the bacteria.",
-        "summary": "3D biofilms use an extracellular matrix to shield cells from antibiotics and immune cells.",
-        "deep_dive": "Built via Ebp pili, eDNA, and polysaccharides; deep persister cells resist antimicrobials.",
+        "beginner": "A biofilm is a slimy fortress that blocks antibiotics and immune cells from reaching the bacteria.",
+        "summary": "3D biofilms use an extracellular matrix to shield cells from antibiotics and host defenses.",
+        "deep_dive": "Built via Ebp pili, eDNA, and polysaccharides; metabolically dormant persister cells in deep layers resist antimicrobials.",
         "citation": "Codelia-Anjum et al. (2023)"
       },
       "fsr": {
         "beginner": "The fsr system lets bacteria 'text' each other before releasing tissue-damaging enzymes.",
         "summary": "fsr quorum sensing controls GelE and SprE proteases during bloodstream infections.",
-        "deep_dive": "GBAP pheromone activates FsrC–FsrA to upregulate gelE/sprE, aiding immune evasion.",
+        "deep_dive": "GBAP pheromone activates the FsrC–FsrA two-component system to upregulate gelE/sprE, aiding complement evasion and tissue invasion.",
         "citation": "Yue et al. (2022)"
       },
       "adhesins": {
         "beginner": "Adhesins act like Velcro hooks that grip onto catheters, teeth, and heart valves.",
         "summary": "Ebp pili, Ace, and Asc10 anchor E. faecalis to host tissues and medical devices.",
-        "deep_dive": "Ebp binds fibrinogen; Ace binds collagen/laminin; Asc10 drives bacterial clumping on valves.",
+        "deep_dive": "Ebp binds fibrinogen; Ace binds collagen and laminin; Asc10 drives bacterial aggregation on endocardial vegetations.",
         "citation": "Madsen et al. (2017)"
       }
     },
     "clinical_infections": {
       "default": {
-        "beginner": "Normally harmless in your gut, it can cause stubborn bladder, tooth, or heart infections.",
+        "beginner": "Normally harmless in your gut, it can cause stubborn bladder, tooth, blood, or heart infections.",
         "summary": "It is a major cause of catheter UTIs, failed root canals, bacteremia, and endocarditis.",
-        "deep_dive": "An opportunistic pathogen exploiting medical devices via biofilms and antibiotic resistance.",
+        "deep_dive": "An opportunistic nosocomial pathogen exploiting indwelling devices via biofilms, immune evasion, and intrinsic antibiotic resistance.",
         "citation": "Codelia-Anjum et al. (2023)"
       },
       "antibiotics": {
         "beginner": "Many regular UTI pills bounce off it because its cell wall is built differently.",
-        "summary": "It has intrinsic resistance to cephalosporins, low-level aminoglycosides, and Bactrim.",
-        "deep_dive": "Low-affinity PBP5 blocks cephalosporins; exogenous folate salvage bypasses trimethoprim.",
+        "summary": "It has intrinsic resistance to cephalosporins, low-level aminoglycosides, and TMP-SMX (Bactrim).",
+        "deep_dive": "Low-affinity PBP5 blocks cephalosporins; exogenous folate salvage bypasses trimethoprim-sulfamethoxazole; efflux pumps aid drug tolerance.",
         "citation": "Codelia-Anjum et al. (2023)"
       },
       "endocarditis": {
-        "beginner": "It can travel in the blood and stick to heart valves in tiny clumps.",
+        "beginner": "It can travel in the blood and stick to heart valves in tiny, hard-to-clear clumps.",
         "summary": "It forms biofilm vegetations on heart valves using Ace, Ebp pili, and Asc10.",
-        "deep_dive": "Adheres to fibrin/platelet-coated endothelium, evading clearance inside biofilm vegetations.",
+        "deep_dive": "Adheres to fibrin/platelet-coated damaged endothelium, forming dense vegetations shielded from host clearance and antibiotics.",
         "citation": "Madsen et al. (2017)"
       },
       "root_canal": {
         "beginner": "It hides in microscopic tooth tunnels and survives strong dental medicine.",
         "summary": "It causes failed root canals by invading dentinal tubules and resisting calcium hydroxide.",
-        "deep_dive": "Combines starvation survival, biofilm formation, and 613 alkaline-response genes.",
+        "deep_dive": "Combines starvation survival, biofilm formation, and 613 alkaline-response genes to persist in endodontically treated teeth.",
         "citation": "Ran et al. (2015)"
       }
     }
+  },
+  "qa": {
+    "what is e faecalis": "Enterococcus faecalis is a Gram-positive, round bacterium that normally lives in the human gut, but can cause stubborn infections if it gets into the bladder, tooth, heart, or bloodstream. (Gaca & Lemos, 2019)",
+    "what is the symptoms of the disease": "Symptoms depend on the site: burning or urgency when peeing (UTI), fever and chills (bloodstream or heart valve infection), or persistent tooth pain (failed root canal). (Codelia-Anjum et al., 2023)",
+    "where is e faecalis found": "It mainly lives in human and animal gastrointestinal tracts, and can also survive for weeks on dry hospital surfaces like bed rails and medical equipment. (Solheim et al., 2014)",
+    "how does e faecalis spread": "It spreads through direct contact, unwashed hands, contaminated hospital surfaces, or medical devices like urinary catheters—not through the air. (Codelia-Anjum et al., 2023)",
+    "is e faecalis dangerous": "In healthy people it is usually harmless in the gut, but it can be serious in hospitalized or catheterized patients if it reaches sterile sites like the bloodstream or heart valves. (Madsen et al., 2017)",
+    "how is e faecalis treated": "Doctors use targeted antibiotics like ampicillin or nitrofurantoin for mild UTIs. Severe or resistant (VRE) infections may need dual therapy, linezolid, or daptomycin. (Codelia-Anjum et al., 2023)",
+    "how to prevent e faecalis": "Strict handwashing, cleaning hospital surfaces, and removing urinary catheters as soon as they are no longer needed help prevent spread. (Codelia-Anjum et al., 2023)",
+    "how does it survive high ph": "In root canals (pH 10–12), it uses proton pumps and membrane changes to survive calcium hydroxide paste. 613 genes shift under alkaline stress. (Ran et al., 2015)",
+    "how does it survive salt": "It tolerates 6.5% NaCl by accumulating protective molecules like glycine betaine and modifying its cell envelope. (Solheim et al., 2014)",
+    "what temperature can it survive": "Heat-shock proteins (DnaK, GroEL) protect its enzymes so it can survive temperatures up to 62°C. (Gaca & Lemos, 2019)",
+    "can white blood cells kill it": "It can survive inside macrophages by resisting acid and neutralizing reactive oxygen species with superoxide dismutase and NADH peroxidase. (Gaca & Lemos, 2019)",
+    "what are its virulence factors": "Key virulence factors include adhesins (Ebp pili, Ace, Asc10), fsr quorum sensing (controlling GelE/SprE proteases), cytolysin, and 3D biofilms. (Madsen et al., 2017)",
+    "what is a biofilm": "A biofilm is a slimy extracellular matrix built with Ebp pili, eDNA, and polysaccharides that shields bacteria from antibiotics and immune cells. (Codelia-Anjum et al., 2023)",
+    "what is fsr quorum sensing": "The fsr system uses GBAP pheromone signaling to switch on GelE and SprE proteases, helping E. faecalis evade immunity and spread in the bloodstream. (Yue et al., 2022)",
+    "how does it stick to catheters": "Ebp pili bind fibrinogen-coated catheters, Ace binds collagen/laminin, and Asc10 drives bacterial clumping on heart valves. (Madsen et al., 2017)",
+    "why do uti antibiotics fail": "It has intrinsic resistance to cephalosporins (via low-affinity PBP5), low-level aminoglycosides, and TMP-SMX (via exogenous folate salvage). (Codelia-Anjum et al., 2023)",
+    "what is vre": "Vancomycin-resistant enterococci (VRE) alter their cell wall target (D-Ala-D-Ala to D-Ala-D-Lac) so vancomycin cannot bind. (Codelia-Anjum et al., 2023)",
+    "what is infective endocarditis": "E. faecalis travels in the blood and forms dense biofilm vegetations on heart valves using Ace, Ebp pili, and Asc10. (Madsen et al., 2017)",
+    "why do root canals fail": "It invades microscopic dentinal tubules, enters starvation mode, builds biofilms, and survives strong alkaline calcium hydroxide paste. (Ran et al., 2015)"
   }
 }

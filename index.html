@@ -2,106 +2,148 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
-  <title>Entero AI — Enterococcus faecalis Adaptive Learning Tutor</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entero AI — Enterococcus faecalis Tutor</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --primary: #0f4c81;
-      --accent-teal: #06b6d4;
-      --accent-purple: #7c3aed;
-      --accent-emerald: #10b981;
-      --bg: #f0f7ff;
-      --card: #ffffff;
-      --text-main: #0f172a;
-      --text-muted: #475569;
-      --border: #dbeafe;
+      --green-dark: #1b5e43;
+      --green-mid: #2e7d52;
+      --green-light: #66bb6a;
+      --green-soft: #eaf5ee;
+      --teal-book: #2f7d7a;
+      --holo-cyan: #38bdf8;
+      --holo-soft: #e0f2fe;
+      --text-main: #182b23;
+      --text-muted: #4b6358;
+      --border: #cde5d5;
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      margin: 0;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: linear-gradient(135deg, #e0f2fe 0%, #f5f3ff 50%, #ecfdf5 100%);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #eaf5ee 0%, #f7fbf8 50%, #e0f2fe 100%);
       color: var(--text-main);
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
     }
 
+    /* Hero Header with Avatar */
     header {
-      background: linear-gradient(135deg, #0f4c81 0%, #0284c7 50%, #7c3aed 100%);
+      background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 60%, var(--teal-book) 100%);
       color: #ffffff;
       padding: 28px 20px 44px;
       text-align: center;
-      box-shadow: 0 6px 24px rgba(15, 76, 129, 0.22);
+      box-shadow: 0 6px 24px rgba(27, 94, 67, 0.2);
+    }
+
+    .hero-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .avatar-frame {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: #ffffff;
+      padding: 6px;
+      border: 3px solid var(--holo-cyan);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18), 0 0 18px rgba(56, 189, 248, 0.35);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .avatar-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .hero-text {
+      text-align: left;
+      max-width: 500px;
     }
 
     .badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      padding: 5px 14px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      padding: 4px 12px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.72rem;
       font-weight: 600;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .status-dot {
-      width: 8px;
-      height: 8px;
-      background-color: #34d399;
+      width: 7px;
+      height: 7px;
+      background-color: #7dd3fc;
       border-radius: 50%;
-      box-shadow: 0 0 8px #34d399;
+      box-shadow: 0 0 8px #38bdf8;
     }
 
     header h1 {
-      margin: 0;
       font-size: 1.9rem;
       font-weight: 700;
       letter-spacing: -0.02em;
     }
 
     header p {
-      margin: 8px auto 0;
-      max-width: 580px;
-      font-size: 0.95rem;
-      line-height: 1.5;
-      color: rgba(255, 255, 255, 0.94);
+      margin-top: 6px;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      color: rgba(255, 255, 255, 0.92);
     }
 
+    /* Background Modules & Levels Page */
     .container {
       max-width: 820px;
       width: 92%;
-      margin: -24px auto 90px;
+      margin: -24px auto 110px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
       position: relative;
       z-index: 2;
     }
 
     .card {
-      background: var(--card);
+      background: #ffffff;
       border-radius: 18px;
-      padding: 24px;
+      padding: 22px 24px;
       border: 1px solid var(--border);
-      box-shadow: 0 10px 28px rgba(15, 76, 129, 0.07);
+      box-shadow: 0 10px 26px rgba(27, 94, 67, 0.06);
+    }
+
+    .section-label {
+      margin: 18px 0 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
     }
 
     .levels-row {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 12px;
-      margin-top: 14px;
     }
 
     .level-pill {
@@ -111,172 +153,494 @@
       line-height: 1.45;
     }
 
-    .level-pill strong { display: block; font-size: 0.92rem; margin-bottom: 4px; }
-    .lvl-beg { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
-    .lvl-mod { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
-    .lvl-high { background: #f5f3ff; border: 1px solid #ddd6fe; color: #5b21b6; }
-
-    .section-label {
-      margin: 20px 0 12px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-    }
+    .level-pill strong { display: block; font-size: 0.92rem; margin-bottom: 3px; }
+    .lvl-beg { background: var(--green-soft); border: 1px solid #b6dfc2; color: var(--green-dark); }
+    .lvl-mod { background: var(--holo-soft); border: 1px solid #bae6fd; color: #0c4a6e; }
+    .lvl-high { background: #e6f2f1; border: 1px solid #a7d1ce; color: #1d4e4c; }
 
     .topics-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
+      gap: 12px;
     }
 
     .topic-box {
       border-radius: 14px;
-      padding: 16px;
-      border: 1px solid transparent;
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      padding: 15px;
+      background: #f8fcf9;
+      border: 1px solid var(--border);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
     }
 
     .topic-box:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+      transform: translateY(-2px);
+      border-color: var(--green-light);
+      box-shadow: 0 8px 18px rgba(27, 94, 67, 0.08);
     }
 
-    .t1 { background: #f0fdfa; border-color: #99f6e4; }
-    .t2 { background: #f5f3ff; border-color: #ddd6fe; }
-    .t3 { background: #fff7ed; border-color: #fed7aa; }
-
-    .topic-box h3 { margin: 0 0 6px; font-size: 1rem; color: var(--text-main); }
-    .topic-box p { margin: 0; font-size: 0.84rem; color: var(--text-muted); line-height: 1.5; }
+    .topic-box h3 { margin-bottom: 5px; font-size: 0.98rem; color: var(--green-dark); }
+    .topic-box p { font-size: 0.84rem; color: var(--text-muted); line-height: 1.45; }
 
     details { font-size: 0.84rem; color: var(--text-muted); }
-    summary { cursor: pointer; font-weight: 600; color: var(--primary); }
-    details ul { margin: 12px 0 0; padding-left: 18px; line-height: 1.55; }
-    details li { margin-bottom: 6px; }
+    summary { cursor: pointer; font-weight: 600; color: var(--green-dark); }
+    details ul { margin: 12px 0 0; padding-left: 18px; line-height: 1.5; }
+    details li { margin-bottom: 5px; }
 
     .disclaimer {
       font-size: 0.78rem;
-      color: #64748b;
+      color: var(--text-muted);
       text-align: center;
-      line-height: 1.5;
+      line-height: 1.45;
       padding: 0 12px;
     }
 
-    df-messenger {
-      --df-messenger-button-titlebar-color: #0284c7;
-      --df-messenger-button-titlebar-font-color: #ffffff;
-      --df-messenger-chat-background-color: #f8fafc;
-      --df-messenger-bot-message: #e0f2fe;
-      --df-messenger-user-message: #ede9fe;
-      --df-messenger-font-color: #0f172a;
-      --df-messenger-send-icon: #7c3aed;
-      --df-messenger-input-box-color: #ffffff;
-      --df-messenger-input-font-color: #0f172a;
-      --df-messenger-input-placeholder-font-color: #64748b;
-      --df-messenger-chip-color: #ffffff;
-      --df-messenger-chip-border-color: #0284c7;
-      z-index: 999;
+    /* Floating Launcher Button */
+    .chat-launcher {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--holo-cyan);
+      box-shadow: 0 8px 24px rgba(27, 94, 67, 0.28), 0 0 16px rgba(56, 189, 248, 0.4);
+      cursor: pointer;
+      z-index: 1000;
+      padding: 3px;
+      transition: transform 0.18s ease;
     }
 
-    df-messenger-chat {
-      height: 580px !important;
-      width: 410px !important;
+    .chat-launcher:hover { transform: scale(1.07); }
+    .chat-launcher img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    /* Custom Floating Chatbox */
+    .chat-widget {
+      position: fixed;
+      bottom: 98px;
+      right: 22px;
+      width: 390px;
+      max-width: calc(100vw - 32px);
+      height: 540px;
+      max-height: calc(100dvh - 120px);
+      background: #ffffff;
+      border-radius: 22px;
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 46px rgba(27, 94, 67, 0.22);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 999;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .chat-widget.hidden {
+      opacity: 0;
+      transform: translateY(16px) scale(0.97);
+      pointer-events: none;
+    }
+
+    .chat-header {
+      background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 65%, var(--teal-book) 100%);
+      color: #ffffff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chat-header-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .chat-header .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #ffffff;
+      padding: 2px;
+      border: 2px solid var(--holo-cyan);
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .chat-header h2 { font-size: 1rem; font-weight: 700; }
+    .chat-header small { font-size: 0.74rem; color: rgba(255, 255, 255, 0.88); }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.16);
+      border: none;
+      color: #ffffff;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .close-btn:hover { background: rgba(255, 255, 255, 0.28); }
+
+    .messages {
+      flex: 1;
+      padding: 16px 14px;
+      overflow-y: auto;
+      background: #f6fbf8;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scroll-behavior: smooth;
+    }
+
+    .messages::-webkit-scrollbar { width: 5px; }
+    .messages::-webkit-scrollbar-thumb { background: #b8d5c2; border-radius: 999px; }
+
+    .msg-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      animation: fadeUp 0.2s ease;
+    }
+
+    .msg-row.user { justify-content: flex-end; }
+
+    .bot-mini-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .bubble {
+      max-width: 80%;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      line-height: 1.48;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .bot .bubble {
+      background: #ffffff;
+      color: var(--text-main);
+      border: 1px solid #e1efe6;
+      border-radius: 16px 16px 16px 4px;
+      box-shadow: 0 2px 6px rgba(27, 94, 67, 0.04);
+    }
+
+    .user .bubble {
+      background: linear-gradient(135deg, var(--green-mid), var(--teal-book));
+      color: #ffffff;
+      border-radius: 16px 16px 4px 16px;
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-left: 36px;
+      margin-top: -4px;
+    }
+
+    .chip-btn {
+      background: #ffffff;
+      color: var(--green-dark);
+      border: 1.5px solid var(--green-mid);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn:hover {
+      background: var(--green-mid);
+      color: #ffffff;
+    }
+
+    .input-bar {
+      padding: 12px;
+      background: #ffffff;
+      border-top: 1px solid #e1efe6;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .input-bar input {
+      flex: 1;
+      border: 1.5px solid #cde5d5;
+      background: #f6fbf8;
+      border-radius: 999px;
+      padding: 10px 15px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .input-bar input:focus {
+      border-color: var(--green-mid);
+      background: #ffffff;
+    }
+
+    .send-btn {
+      width: 38px;
+      height: 38px;
+      border: none;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 560px) {
+      .hero-text { text-align: center; }
+      .chat-widget { right: 12px; bottom: 88px; width: calc(100vw - 24px); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
 <body>
 
+  <!-- Background Page (Modules, Levels & Sources) -->
   <header>
-    <div class="badge">
-      <span class="status-dot"></span>
-      Educational Microbiology Tutor
+    <div class="hero-inner">
+      <div class="avatar-frame">
+        <img src="avatar.png" alt="Entero AI Tutor Avatar">
+      </div>
+      <div class="hero-text">
+        <div class="badge">
+          <span class="status-dot"></span>
+          Peer-Reviewed Microbiology Tutor
+        </div>
+        <h1>Entero AI</h1>
+        <p>Your adaptive learning companion for <em>Enterococcus faecalis</em> — pick your level, ask questions, and test yourself with progressive quizzes.</p>
+      </div>
     </div>
-    <h1>Entero AI</h1>
-    <p>An adaptive learning companion for <em>Enterococcus faecalis</em> — pick your level, explore peer-reviewed science, and challenge yourself with progressive quizzes.</p>
   </header>
 
   <main class="container">
     <section class="card">
-      <div class="section-label" style="margin-top:0;">Choose Your Learning Path Inside the Chat</div>
+      <div class="section-label" style="margin-top:0;">Learning Levels</div>
       <div class="levels-row">
         <div class="level-pill lvl-beg">
           <strong>Beginner</strong>
-          Simple analogies &amp; everyday explanations.
+          Simple analogies &amp; everyday language.
         </div>
         <div class="level-pill lvl-mod">
           <strong>Moderate</strong>
-          University-level mechanisms &amp; key terms.
+          University-level mechanisms &amp; terms.
         </div>
         <div class="level-pill lvl-high">
           <strong>High (Advanced)</strong>
-          Molecular genetics, pathways &amp; research data.
+          Molecular pathways &amp; research data.
         </div>
       </div>
 
-      <div class="section-label">3 Core Microbiology Modules</div>
+      <div class="section-label">Core Modules</div>
       <div class="topics-grid">
-        <div class="topic-box t1">
-          <h3>1. Stress Tolerance</h3>
-          <p>Heat shock (62°C), 6.5% NaCl osmotic stress, alkaline root canal survival (pH 10–12), and macrophage survival.</p>
+        <div class="topic-box">
+          <h3>Stress Tolerance</h3>
+          <p>Heat shock (62°C), 6.5% NaCl, alkaline root canal pH (10–12), and macrophage survival.</p>
         </div>
-        <div class="topic-box t2">
-          <h3>2. Virulence &amp; Biofilms</h3>
-          <p>Ebp pili and Ace adhesins, Asc10 aggregation substance, <em>fsr</em> quorum sensing, and 3D biofilm shielding.</p>
+        <div class="topic-box">
+          <h3>Virulence &amp; Biofilms</h3>
+          <p>Ebp pili, Ace adhesins, Asc10, <em>fsr</em> quorum sensing, and 3D biofilm shields.</p>
         </div>
-        <div class="topic-box t3">
-          <h3>3. Clinical Context</h3>
-          <p>Catheter-associated UTIs, infective endocarditis, failed root canals, and intrinsic antibiotic resistance mechanisms.</p>
+        <div class="topic-box">
+          <h3>Clinical Context</h3>
+          <p>Catheter UTIs, infective endocarditis, failed root canals, and antibiotic resistance.</p>
         </div>
       </div>
     </section>
 
     <section class="card">
       <details>
-        <summary>Peer-Reviewed Knowledge Base Sources (6 Verified Journals)</summary>
+        <summary>Peer-Reviewed Sources (6 Journals)</summary>
         <ul>
-          <li>Codelia-Anjum, A., et al. (2023). Enterococcal Urinary Tract Infections: Pathogenicity, Epidemiology, and Treatment. <em>Antibiotics</em>, 12(4), 778.</li>
-          <li>Gaca, A. O., &amp; Lemos, J. A. (2019). Adaptation to Adversity: Stress Tolerance and Pathogenesis in Enterococci. <em>MMBR</em>, 83(3).</li>
-          <li>Madsen, K. T., et al. (2017). Virulence Factors Associated with <em>E. faecalis</em> Infective Endocarditis. <em>Open Microbiol. J.</em>, 11, 1–11.</li>
-          <li>Ran, S., et al. (2015). Transcriptome analysis of <em>E. faecalis</em> in response to alkaline stress. <em>Frontiers in Microbiology</em>, 6.</li>
-          <li>Solheim, M., et al. (2014). Transcriptomic and Functional Analysis of NaCl-Induced Stress in <em>E. faecalis</em>. <em>PLoS ONE</em>, 9(4), e94571.</li>
-          <li>Yue, J., et al. (2022). Role of the <em>fsr</em> Quorum-Sensing System in <em>E. faecalis</em> Bloodstream Infection. <em>AEM</em>, 88.</li>
+          <li>Codelia-Anjum, A., et al. (2023). Enterococcal Urinary Tract Infections. <em>Antibiotics</em>, 12(4), 778.</li>
+          <li>Gaca, A. O., &amp; Lemos, J. A. (2019). Stress Tolerance and Pathogenesis in Enterococci. <em>MMBR</em>, 83(3).</li>
+          <li>Madsen, K. T., et al. (2017). Virulence Factors in <em>E. faecalis</em> Infective Endocarditis. <em>Open Microbiol. J.</em>, 11, 1–11.</li>
+          <li>Ran, S., et al. (2015). Transcriptome analysis under alkaline stress. <em>Frontiers in Microbiology</em>, 6.</li>
+          <li>Solheim, M., et al. (2014). NaCl-Induced Stress in <em>E. faecalis</em>. <em>PLoS ONE</em>, 9(4), e94571.</li>
+          <li>Yue, J., et al. (2022). <em>fsr</em> Quorum-Sensing in Bloodstream Infection. <em>AEM</em>, 88.</li>
         </ul>
       </details>
     </section>
 
     <p class="disclaimer">
-      Educational Purpose Only: Entero is strictly an academic microbiology learning tutor grounded in peer-reviewed research. It is <strong>not a doctor</strong> and does not provide medical diagnosis or treatment advice.
+      Educational Purpose Only: Entero is strictly an academic microbiology tutor and is <strong>not a doctor</strong>.
     </p>
   </main>
 
-  <script src="https://www.gstatic.com/dialogflow-console/fast/messenger/bootstrap.js?v=1"></script>
-  <df-messenger
-    intent="WELCOME"
-    chat-title="Entero AI Tutor"
-    chat-icon="https://cdn-icons-png.flaticon.com/512/2785/2785819.png"
-    agent-id="5f993390-2804-470d-aeb7-273480c09cd5"
-    language-code="en"
-    expand="true"
-  ></df-messenger>
+  <!-- Custom Floating Chat Widget -->
+  <div class="chat-widget" id="chatWidget">
+    <div class="chat-header">
+      <div class="chat-header-left">
+        <img src="avatar.png" alt="Entero" class="avatar">
+        <div>
+          <h2>Entero AI Tutor</h2>
+          <small>Online · <em>E. faecalis</em></small>
+        </div>
+      </div>
+      <button class="close-btn" id="closeChat" aria-label="Minimize chat">&times;</button>
+    </div>
+
+    <div class="messages" id="messages"></div>
+
+    <form class="input-bar" id="chatForm">
+      <input type="text" id="userInput" placeholder="Ask about E. faecalis..." autocomplete="off" />
+      <button type="submit" class="send-btn" aria-label="Send">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </form>
+  </div>
+
+  <!-- Floating Avatar Button -->
+  <button class="chat-launcher" id="chatLauncher" aria-label="Open Entero chat">
+    <img src="avatar.png" alt="Open Entero Chat">
+  </button>
 
   <script>
-    window.addEventListener('df-messenger-loaded', () => {
-      const dfMessenger = document.querySelector('df-messenger');
-      const chatWrapper = dfMessenger.shadowRoot.querySelector('df-messenger-chat');
-      if (chatWrapper && window.innerWidth > 520) {
-        const style = document.createElement('style');
-        style.textContent = `
-          div.chat-wrapper {
-            width: 420px !important;
-            height: 600px !important;
-            border-radius: 18px !important;
-            box-shadow: 0 14px 40px rgba(15, 76, 129, 0.25) !important;
-          }
-        `;
-        chatWrapper.shadowRoot.appendChild(style);
+    const chatWidget = document.getElementById('chatWidget');
+    const chatLauncher = document.getElementById('chatLauncher');
+    const closeChat = document.getElementById('closeChat');
+    const messagesEl = document.getElementById('messages');
+    const form = document.getElementById('chatForm');
+    const input = document.getElementById('userInput');
+
+    chatLauncher.addEventListener('click', () => chatWidget.classList.toggle('hidden'));
+    closeChat.addEventListener('click', () => chatWidget.classList.add('hidden'));
+
+    const sessionId = 'projects/entero/agent/sessions/' + Math.random().toString(36).substring(2, 12);
+    let activeContexts = [];
+
+    function addMessage(text, sender = 'bot', chips = []) {
+      const row = document.createElement('div');
+      row.className = `msg-row ${sender}`;
+
+      if (sender === 'bot') {
+        const av = document.createElement('img');
+        av.src = 'avatar.png';
+        av.className = 'bot-mini-avatar';
+        av.alt = 'Entero';
+        row.appendChild(av);
       }
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.textContent = text;
+      row.appendChild(bubble);
+      messagesEl.appendChild(row);
+
+      if (chips.length > 0) {
+        const chipRow = document.createElement('div');
+        chipRow.className = 'chips-row';
+        chips.forEach(label => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip-btn';
+          btn.textContent = label;
+          btn.onclick = () => {
+            chipRow.remove();
+            sendMessage(label);
+          };
+          chipRow.appendChild(btn);
+        });
+        messagesEl.appendChild(chipRow);
+      }
+
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function detectIntent(text) {
+      const q = text.toLowerCase();
+      if (['beginner', 'moderate', 'high', 'advanced', 'easy', 'change level'].some(w => q.includes(w))) return 'Set_Level';
+      if (q.includes('quiz') || q.includes('test me')) return 'Quiz_Start';
+      if (/^[abc](\)|\.|\s|$)/i.test(text.trim()) && activeContexts.some(c => c.name.endsWith('ctx_quiz_active'))) return 'Quiz_Answer';
+      if (q.includes('tell me more') || q.includes('more detail') || q.includes('go deeper')) return 'FollowUp_More_Detail';
+      if (['stress', 'ph', 'alkaline', 'salt', 'nacl', 'heat', 'macrophage', 'immune', '62'].some(w => q.includes(w))) return 'Learn_Stress_Tolerance';
+      if (['virulence', 'biofilm', 'fsr', 'quorum', 'adhesin', 'pili', 'ebp', 'ace', 'asc10'].some(w => q.includes(w))) return 'Learn_Virulence';
+      if (['clinical', 'infection', 'uti', 'antibiotic', 'endocarditis', 'heart', 'root canal', 'tooth'].some(w => q.includes(w))) return 'Learn_Clinical_Infections';
+      return 'Default Fallback Intent';
+    }
+
+    async function callWebhook(text, intentName) {
+      const payload = {
+        session: sessionId,
+        queryResult: {
+          queryText: text,
+          intent: { displayName: intentName },
+          parameters: {},
+          outputContexts: activeContexts
+        }
+      };
+
+      const res = await fetch('webhook.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await res.json();
+      if (data.outputContexts) activeContexts = data.outputContexts;
+
+      let chips = [];
+      if (data.fulfillmentMessages) {
+        data.fulfillmentMessages.forEach(m => {
+          const rc = m.payload?.richContent?.[0]?.[0];
+          if (rc?.type === 'chips' && Array.isArray(rc.options)) {
+            chips = rc.options.map(o => o.text);
+          }
+        });
+      }
+
+      addMessage(data.fulfillmentText || 'No response.', 'bot', chips);
+    }
+
+    async function sendMessage(text) {
+      addMessage(text, 'user');
+      input.value = '';
+      const intent = detectIntent(text);
+      try {
+        await callWebhook(text, intent);
+      } catch (err) {
+        addMessage('Could not reach webhook.php. Make sure it is in the same folder.', 'bot');
+      }
+    }
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (text) sendMessage(text);
     });
+
+    callWebhook('', 'Default Welcome Intent');
   </script>
 
 </body>
