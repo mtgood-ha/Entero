@@ -169,6 +169,8 @@
       padding: 15px;
       background: #f8fcf9;
       border: 1px solid var(--border);
+      cursor: pointer;
+      position: relative;
       transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
     }
 
@@ -180,6 +182,14 @@
 
     .topic-box h3 { margin-bottom: 5px; font-size: 0.98rem; color: var(--green-dark); }
     .topic-box p { font-size: 0.84rem; color: var(--text-muted); line-height: 1.45; }
+
+    .topic-hint {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--teal-book);
+    }
 
     /* Interactive Anatomy CTA Button */
     .anatomy-cta-wrap {
@@ -219,6 +229,147 @@
       text-align: center;
       line-height: 1.45;
       padding: 0 12px;
+    }
+
+    /* Flashcard Modal Overlay */
+    .fc-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 43, 35, 0.55);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .fc-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .fc-modal {
+      width: 100%;
+      max-width: 480px;
+      background: #ffffff;
+      border-radius: 22px;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(27, 94, 67, 0.28);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .fc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .fc-header h3 {
+      font-size: 1.15rem;
+      color: var(--green-dark);
+    }
+
+    .fc-close {
+      background: var(--green-soft);
+      border: none;
+      color: var(--green-dark);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    /* 3D Flip Card */
+    .fc-scene {
+      perspective: 1000px;
+      height: 210px;
+      cursor: pointer;
+    }
+
+    .fc-card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.5s ease;
+    }
+
+    .fc-card.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .fc-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .fc-front {
+      background: linear-gradient(135deg, var(--green-soft), #f8fcf9);
+      border: 2px solid var(--green-mid);
+      color: var(--green-dark);
+      font-weight: 600;
+      font-size: 1.05rem;
+    }
+
+    .fc-back {
+      background: linear-gradient(135deg, var(--green-dark), var(--teal-book));
+      color: #ffffff;
+      transform: rotateY(180deg);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .fc-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.75;
+    }
+
+    /* Flashcard Controls */
+    .fc-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .fc-btn {
+      background: #f5fbf7;
+      border: 1.5px solid var(--green-mid);
+      color: var(--green-dark);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .fc-btn:hover {
+      background: var(--green-mid);
+      color: #ffffff;
+    }
+
+    .fc-counter {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
     }
 
     /* Floating Launcher Button */
@@ -488,17 +639,20 @@
 
       <div class="section-label">Core Modules</div>
       <div class="topics-grid">
-        <div class="topic-box">
+        <div class="topic-box" onclick="openFlashcards('stress')">
           <h3>Stress Tolerance</h3>
           <p>Heat shock (62°C), 6.5% NaCl, alkaline root canal pH (10–12), and macrophage survival.</p>
+          <span class="topic-hint">Click for flashcards &rarr;</span>
         </div>
-        <div class="topic-box">
+        <div class="topic-box" onclick="openFlashcards('virulence')">
           <h3>Virulence &amp; Biofilms</h3>
           <p>Ebp pili, Ace adhesins, Asc10, <em>fsr</em> quorum sensing, and 3D biofilm shields.</p>
+          <span class="topic-hint">Click for flashcards &rarr;</span>
         </div>
-        <div class="topic-box">
+        <div class="topic-box" onclick="openFlashcards('clinical')">
           <h3>Clinical Context</h3>
           <p>Catheter UTIs, infective endocarditis, failed root canals, and antibiotic resistance.</p>
+          <span class="topic-hint">Click for flashcards &rarr;</span>
         </div>
       </div>
 
@@ -527,6 +681,35 @@
       Educational Purpose Only: Entero is strictly an academic microbiology tutor and is <strong>not a doctor</strong>.
     </p>
   </main>
+
+  <!-- Module Flashcard Modal -->
+  <div class="fc-overlay" id="fcOverlay" onclick="if(event.target === this) closeFlashcards()">
+    <div class="fc-modal">
+      <div class="fc-header">
+        <h3 id="fcTitle">Module Flashcards</h3>
+        <button class="fc-close" onclick="closeFlashcards()" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="fc-scene" onclick="flipCard()">
+        <div class="fc-card" id="fcCard">
+          <div class="fc-face fc-front">
+            <span class="fc-label">Question (Click to flip)</span>
+            <div id="fcFront"></div>
+          </div>
+          <div class="fc-face fc-back">
+            <span class="fc-label">Answer</span>
+            <div id="fcBack"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fc-controls">
+        <button class="fc-btn" onclick="prevCard()">&larr; Prev</button>
+        <span class="fc-counter" id="fcCounter">1 / 5</span>
+        <button class="fc-btn" onclick="nextCard()">Next &rarr;</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Custom Floating Chat Widget -->
   <div class="chat-widget" id="chatWidget">
@@ -672,6 +855,78 @@
       const text = input.value.trim();
       if (text) sendMessage(text);
     });
+
+    // Module Flashcards
+    const moduleFlashcards = {
+      stress: {
+        title: "Stress Tolerance Flashcards",
+        cards: [
+          { q: "What is the maximum temperature E. faecalis can survive?", a: "Up to 62°C, protected by heat-shock proteins like DnaK and GroEL. (Gaca & Lemos, 2019)" },
+          { q: "How high of a salt (NaCl) concentration can it endure?", a: "Up to 6.5% NaCl by accumulating protective molecules like glycine betaine. (Solheim et al., 2014)" },
+          { q: "How does it survive root canal medication (pH 10–12)?", a: "It uses proton pumps and membrane remodeling. Over 613 genes shift expression at pH 10. (Ran et al., 2015)" },
+          { q: "How does it survive inside immune cells (macrophages)?", a: "It uses enzymes like superoxide dismutase (SodA) and NADH peroxidase (Npr) to neutralize oxidative bursts. (Gaca & Lemos, 2019)" },
+          { q: "What happens when E. faecalis runs out of food?", a: "It enters a low-metabolism, viable-but-non-culturable (VBNC) state until nutrients return. (Ran et al., 2015)" }
+        ]
+      },
+      virulence: {
+        title: "Virulence & Biofilms Flashcards",
+        cards: [
+          { q: "What is the role of Ebp pili?", a: "Hair-like hooks whose tip adhesin (EbpA) binds fibrinogen-coated catheters to start biofilms. (Codelia-Anjum et al., 2023)" },
+          { q: "What do the surface adhesins Ace and Asc10 do?", a: "Ace binds collagen and laminin in damaged tissue; Asc10 causes bacterial clumping on heart valves. (Madsen et al., 2017)" },
+          { q: "What is a biofilm?", a: "A slimy 3D fortress made of eDNA, polysaccharides, and Ebp pili that shields bacteria from antibiotics and immunity." },
+          { q: "How does the fsr quorum-sensing system work?", a: "GBAP pheromone activates FsrC–FsrA to turn on GelE and SprE proteases, aiding bloodstream spread. (Yue et al., 2022)" },
+          { q: "What does GelE (gelatinase) do to host tissue?", a: "It cleaves collagen, fibrin, and complement proteins (C3/iC3b) to evade immunity and remodel biofilms. (Yue et al., 2022)" }
+        ]
+      },
+      clinical: {
+        title: "Clinical Context Flashcards",
+        cards: [
+          { q: "Why do many regular UTI antibiotics fail against E. faecalis?", a: "It has intrinsic resistance to cephalosporins (via PBP5), low-level aminoglycosides, and TMP-SMX (folate salvage). (Codelia-Anjum et al., 2023)" },
+          { q: "What is VRE (Vancomycin-Resistant Enterococci)?", a: "Strains with vanA/vanB genes that swap D-Ala-D-Ala for D-Ala-D-Lac, cutting vancomycin binding ~1,000-fold." },
+          { q: "How does E. faecalis cause infective endocarditis?", a: "It enters the blood and forms dense biofilm vegetations on damaged heart valves using Ace, Ebp pili, and Asc10. (Madsen et al., 2017)" },
+          { q: "Why is it the #1 culprit in failed root canals?", a: "It invades microscopic dentinal tubules, resists calcium hydroxide paste (pH 10–12), and forms biofilms. (Ran et al., 2015)" },
+          { q: "How does it spread in hospitals?", a: "Mainly through direct contact, unwashed hands, contaminated surfaces, and indwelling medical devices—not through the air." }
+        ]
+      }
+    };
+
+    let currentSet = [];
+    let currentIdx = 0;
+
+    function openFlashcards(moduleKey) {
+      const data = moduleFlashcards[moduleKey];
+      if (!data) return;
+      document.getElementById('fcTitle').textContent = data.title;
+      currentSet = data.cards;
+      currentIdx = 0;
+      renderCard();
+      document.getElementById('fcOverlay').classList.add('open');
+    }
+
+    function closeFlashcards() {
+      document.getElementById('fcOverlay').classList.remove('open');
+    }
+
+    function renderCard() {
+      document.getElementById('fcCard').classList.remove('flipped');
+      document.getElementById('fcFront').textContent = currentSet[currentIdx].q;
+      document.getElementById('fcBack').textContent = currentSet[currentIdx].a;
+      document.getElementById('fcCounter').textContent = `${currentIdx + 1} / ${currentSet.length}`;
+    }
+
+    function flipCard() {
+      document.getElementById('fcCard').classList.toggle('flipped');
+    }
+
+    function nextCard() {
+      currentIdx = (currentIdx < currentSet.length - 1) ? currentIdx + 1 : 0;
+      renderCard();
+    }
+
+    function prevCard() {
+      currentIdx = (currentIdx > 0) ? currentIdx - 1 : currentSet.length - 1;
+      renderCard();
+    }
 
     callWebhook('', 'Default Welcome Intent');
   </script>
