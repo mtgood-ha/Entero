@@ -287,7 +287,7 @@
       cursor: pointer;
     }
 
-    /* 3D Flip Card */
+    /* 3D Flip Card (Modal) */
     .fc-scene {
       perspective: 1000px;
       height: 210px;
@@ -343,7 +343,7 @@
       opacity: 0.75;
     }
 
-    /* Flashcard Controls */
+    /* Flashcard Controls (Modal) */
     .fc-controls {
       display: flex;
       align-items: center;
@@ -368,6 +368,103 @@
 
     .fc-counter {
       font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Mini In-Chat Flashcard */
+    .mini-fc-wrap {
+      margin-left: 36px;
+      width: 280px;
+      max-width: calc(100% - 44px);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      animation: fadeUp 0.2s ease;
+    }
+
+    .mini-fc-scene {
+      perspective: 800px;
+      height: 145px;
+      cursor: pointer;
+    }
+
+    .mini-fc-card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.45s ease;
+    }
+
+    .mini-fc-card.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .mini-fc-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 4px;
+      overflow-y: auto;
+    }
+
+    .mini-fc-front {
+      background: linear-gradient(135deg, var(--green-soft), #ffffff);
+      border: 1.5px solid var(--green-mid);
+      color: var(--green-dark);
+      font-weight: 600;
+      font-size: 0.85rem;
+      line-height: 1.35;
+    }
+
+    .mini-fc-back {
+      background: linear-gradient(135deg, var(--green-dark), var(--teal-book));
+      color: #ffffff;
+      transform: rotateY(180deg);
+      font-size: 0.78rem;
+      line-height: 1.38;
+    }
+
+    .mini-fc-tag {
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      opacity: 0.75;
+    }
+
+    .mini-fc-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+
+    .mini-fc-btn {
+      background: #ffffff;
+      border: 1px solid var(--green-mid);
+      color: var(--green-dark);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .mini-fc-btn:hover {
+      background: var(--green-mid);
+      color: #ffffff;
+    }
+
+    .mini-fc-count {
+      font-size: 0.72rem;
       font-weight: 600;
       color: var(--text-muted);
     }
@@ -756,6 +853,40 @@
     const sessionId = 'projects/entero/agent/sessions/' + Math.random().toString(36).substring(2, 12);
     let activeContexts = [];
 
+    // Module Flashcards (shared by both Modal and Mini In-Chat Flashcards)
+    const moduleFlashcards = {
+      stress: {
+        title: "Stress Tolerance Flashcards",
+        cards: [
+          { q: "What is the maximum temperature E. faecalis can survive?", a: "Up to 62°C, protected by heat-shock proteins like DnaK and GroEL. (Gaca & Lemos, 2019)" },
+          { q: "How high of a salt (NaCl) concentration can it endure?", a: "Up to 6.5% NaCl by accumulating protective molecules like glycine betaine. (Solheim et al., 2014)" },
+          { q: "How does it survive root canal medication (pH 10–12)?", a: "It uses proton pumps and membrane remodeling. Over 613 genes shift expression at pH 10. (Ran et al., 2015)" },
+          { q: "How does it survive inside immune cells (macrophages)?", a: "It uses enzymes like superoxide dismutase (SodA) and NADH peroxidase (Npr) to neutralize oxidative bursts. (Gaca & Lemos, 2019)" },
+          { q: "What happens when E. faecalis runs out of food?", a: "It enters a low-metabolism, viable-but-non-culturable (VBNC) state until nutrients return. (Ran et al., 2015)" }
+        ]
+      },
+      virulence: {
+        title: "Virulence & Biofilms Flashcards",
+        cards: [
+          { q: "What is the role of Ebp pili?", a: "Hair-like hooks whose tip adhesin (EbpA) binds fibrinogen-coated catheters to start biofilms. (Codelia-Anjum et al., 2023)" },
+          { q: "What do the surface adhesins Ace and Asc10 do?", a: "Ace binds collagen and laminin in damaged tissue; Asc10 causes bacterial clumping on heart valves. (Madsen et al., 2017)" },
+          { q: "What is a biofilm?", a: "A slimy 3D fortress made of eDNA, polysaccharides, and Ebp pili that shields bacteria from antibiotics and immunity." },
+          { q: "How does the fsr quorum-sensing system work?", a: "GBAP pheromone activates FsrC–FsrA to turn on GelE and SprE proteases, aiding bloodstream spread. (Yue et al., 2022)" },
+          { q: "What does GelE (gelatinase) do to host tissue?", a: "It cleaves collagen, fibrin, and complement proteins (C3/iC3b) to evade immunity and remodel biofilms. (Yue et al., 2022)" }
+        ]
+      },
+      clinical: {
+        title: "Clinical Context Flashcards",
+        cards: [
+          { q: "Why do many regular UTI antibiotics fail against E. faecalis?", a: "It has intrinsic resistance to cephalosporins (via PBP5), low-level aminoglycosides, and TMP-SMX (folate salvage). (Codelia-Anjum et al., 2023)" },
+          { q: "What is VRE (Vancomycin-Resistant Enterococci)?", a: "Strains with vanA/vanB genes that swap D-Ala-D-Ala for D-Ala-D-Lac, cutting vancomycin binding ~1,000-fold." },
+          { q: "How does E. faecalis cause infective endocarditis?", a: "It enters the blood and forms dense biofilm vegetations on damaged heart valves using Ace, Ebp pili, and Asc10. (Madsen et al., 2017)" },
+          { q: "Why is it the #1 culprit in failed root canals?", a: "It invades microscopic dentinal tubules, resists calcium hydroxide paste (pH 10–12), and forms biofilms. (Ran et al., 2015)" },
+          { q: "How does it spread in hospitals?", a: "Mainly through direct contact, unwashed hands, contaminated surfaces, and indwelling medical devices—not through the air." }
+        ]
+      }
+    };
+
     function addMessage(text, sender = 'bot', chips = []) {
       const row = document.createElement('div');
       row.className = `msg-row ${sender}`;
@@ -791,6 +922,70 @@
         messagesEl.appendChild(chipRow);
       }
 
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function addMiniFlashcards(moduleKey) {
+      const data = moduleFlashcards[moduleKey];
+      if (!data) return;
+
+      let idx = 0;
+      const cards = data.cards;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'mini-fc-wrap';
+
+      const scene = document.createElement('div');
+      scene.className = 'mini-fc-scene';
+
+      const card = document.createElement('div');
+      card.className = 'mini-fc-card';
+
+      const front = document.createElement('div');
+      front.className = 'mini-fc-face mini-fc-front';
+
+      const back = document.createElement('div');
+      back.className = 'mini-fc-face mini-fc-back';
+
+      card.appendChild(front);
+      card.appendChild(back);
+      scene.appendChild(card);
+
+      const nav = document.createElement('div');
+      nav.className = 'mini-fc-nav';
+
+      const prevBtn = document.createElement('button');
+      prevBtn.type = 'button';
+      prevBtn.className = 'mini-fc-btn';
+      prevBtn.textContent = '← Prev';
+
+      const count = document.createElement('span');
+      count.className = 'mini-fc-count';
+
+      const nextBtn = document.createElement('button');
+      nextBtn.type = 'button';
+      nextBtn.className = 'mini-fc-btn';
+      nextBtn.textContent = 'Next →';
+
+      function update() {
+        card.classList.remove('flipped');
+        front.innerHTML = `<span class="mini-fc-tag">${data.title} · Tap to flip</span><div>${cards[idx].q}</div>`;
+        back.innerHTML = `<span class="mini-fc-tag">Answer</span><div>${cards[idx].a}</div>`;
+        count.textContent = `${idx + 1} / ${cards.length}`;
+      }
+
+      scene.onclick = () => card.classList.toggle('flipped');
+      prevBtn.onclick = () => { idx = idx > 0 ? idx - 1 : cards.length - 1; update(); };
+      nextBtn.onclick = () => { idx = idx < cards.length - 1 ? idx + 1 : 0; update(); };
+
+      nav.appendChild(prevBtn);
+      nav.appendChild(count);
+      nav.appendChild(nextBtn);
+
+      wrap.appendChild(scene);
+      wrap.appendChild(nav);
+      messagesEl.appendChild(wrap);
+      update();
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
@@ -842,6 +1037,32 @@
     async function sendMessage(text) {
       addMessage(text, 'user');
       input.value = '';
+
+      const q = text.toLowerCase();
+      if (q.includes('flashcard')) {
+        if (q.includes('stress')) {
+          addMessage("Here are your Stress Tolerance flashcards (tap to flip):", 'bot');
+          addMiniFlashcards('stress');
+          return;
+        }
+        if (q.includes('virulence') || q.includes('biofilm')) {
+          addMessage("Here are your Virulence & Biofilms flashcards (tap to flip):", 'bot');
+          addMiniFlashcards('virulence');
+          return;
+        }
+        if (q.includes('clinical') || q.includes('infection')) {
+          addMessage("Here are your Clinical Context flashcards (tap to flip):", 'bot');
+          addMiniFlashcards('clinical');
+          return;
+        }
+        addMessage("Which module's flashcards do you want?", 'bot', [
+          "Flashcards stress",
+          "Flashcards virulence",
+          "Flashcards clinical"
+        ]);
+        return;
+      }
+
       const intent = detectIntent(text);
       try {
         await callWebhook(text, intent);
@@ -856,40 +1077,7 @@
       if (text) sendMessage(text);
     });
 
-    // Module Flashcards
-    const moduleFlashcards = {
-      stress: {
-        title: "Stress Tolerance Flashcards",
-        cards: [
-          { q: "What is the maximum temperature E. faecalis can survive?", a: "Up to 62°C, protected by heat-shock proteins like DnaK and GroEL. (Gaca & Lemos, 2019)" },
-          { q: "How high of a salt (NaCl) concentration can it endure?", a: "Up to 6.5% NaCl by accumulating protective molecules like glycine betaine. (Solheim et al., 2014)" },
-          { q: "How does it survive root canal medication (pH 10–12)?", a: "It uses proton pumps and membrane remodeling. Over 613 genes shift expression at pH 10. (Ran et al., 2015)" },
-          { q: "How does it survive inside immune cells (macrophages)?", a: "It uses enzymes like superoxide dismutase (SodA) and NADH peroxidase (Npr) to neutralize oxidative bursts. (Gaca & Lemos, 2019)" },
-          { q: "What happens when E. faecalis runs out of food?", a: "It enters a low-metabolism, viable-but-non-culturable (VBNC) state until nutrients return. (Ran et al., 2015)" }
-        ]
-      },
-      virulence: {
-        title: "Virulence & Biofilms Flashcards",
-        cards: [
-          { q: "What is the role of Ebp pili?", a: "Hair-like hooks whose tip adhesin (EbpA) binds fibrinogen-coated catheters to start biofilms. (Codelia-Anjum et al., 2023)" },
-          { q: "What do the surface adhesins Ace and Asc10 do?", a: "Ace binds collagen and laminin in damaged tissue; Asc10 causes bacterial clumping on heart valves. (Madsen et al., 2017)" },
-          { q: "What is a biofilm?", a: "A slimy 3D fortress made of eDNA, polysaccharides, and Ebp pili that shields bacteria from antibiotics and immunity." },
-          { q: "How does the fsr quorum-sensing system work?", a: "GBAP pheromone activates FsrC–FsrA to turn on GelE and SprE proteases, aiding bloodstream spread. (Yue et al., 2022)" },
-          { q: "What does GelE (gelatinase) do to host tissue?", a: "It cleaves collagen, fibrin, and complement proteins (C3/iC3b) to evade immunity and remodel biofilms. (Yue et al., 2022)" }
-        ]
-      },
-      clinical: {
-        title: "Clinical Context Flashcards",
-        cards: [
-          { q: "Why do many regular UTI antibiotics fail against E. faecalis?", a: "It has intrinsic resistance to cephalosporins (via PBP5), low-level aminoglycosides, and TMP-SMX (folate salvage). (Codelia-Anjum et al., 2023)" },
-          { q: "What is VRE (Vancomycin-Resistant Enterococci)?", a: "Strains with vanA/vanB genes that swap D-Ala-D-Ala for D-Ala-D-Lac, cutting vancomycin binding ~1,000-fold." },
-          { q: "How does E. faecalis cause infective endocarditis?", a: "It enters the blood and forms dense biofilm vegetations on damaged heart valves using Ace, Ebp pili, and Asc10. (Madsen et al., 2017)" },
-          { q: "Why is it the #1 culprit in failed root canals?", a: "It invades microscopic dentinal tubules, resists calcium hydroxide paste (pH 10–12), and forms biofilms. (Ran et al., 2015)" },
-          { q: "How does it spread in hospitals?", a: "Mainly through direct contact, unwashed hands, contaminated surfaces, and indwelling medical devices—not through the air." }
-        ]
-      }
-    };
-
+    // Modal Flashcards
     let currentSet = [];
     let currentIdx = 0;
 
